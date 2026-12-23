@@ -9,9 +9,6 @@
 <meta name="apple-mobile-web-app-title" content="MB Employees">
 <meta name="theme-color" content="#1B4D42">
 <title>Manikanta Borewells – Employees</title>
-<link rel="apple-touch-icon" href="icon-180.png">
-<link rel="manifest" href="manifest.webmanifest">
-
 <style>
 :root{--g:#1B4D42;--gl:#DDEBE6;--y:#FFF2CC;--bg:#F4F6F5;--card:#FFFFFF;--tx:#1A1A1A;--mu:#5A6B66;--bd:#C9D6D1;--bad:#B3261E;--ok:#2E7D32}
 @media (prefers-color-scheme: dark){:root{--bg:#101614;--card:#18211E;--tx:#ECF2EF;--mu:#9DB0A9;--bd:#2E3D38;--gl:#22332D;--y:#3A3420;--bad:#EF7A6D;--ok:#6FCF8A}}
@@ -109,6 +106,24 @@ details.ent[open] summary{border-block-end:1px dashed var(--bd);background:var(-
 .rt.red b.adv{color:#B26A00}
 #pDir button{font-weight:700}
 .phrow{display:flex;gap:10px;align-items:center}.ph{width:84px;height:84px;border-radius:50%;object-fit:cover;border:2px solid var(--bd)}.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:0 0 40px;margin-inline-end:8px;border:1px solid var(--bd)}.vrow.left{opacity:.65}
+nav .tabrow{display:none!important}
+.bhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-block-end:10px}.bhead h2{margin:0;font-size:20px;color:var(--g)}.bhead span{display:flex;gap:6px}.bhead .btn{width:auto;padding:10px 12px;flex:none;margin:0}
+.bkb{width:100%;margin-block-end:10px;padding:10px}
+.fold{display:block;width:100%;background:none;border:none;padding:6px 0;font-size:15px;font-weight:700;color:var(--g);text-align:start;font-family:inherit}
+.lsteps{display:flex;gap:4px;margin-block:0 10px}
+.lsteps button{flex:1;min-width:0;padding:7px 2px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;font-size:12px;font-weight:600;line-height:1.15;font-family:inherit}
+.lsteps button b{display:block;font-size:17px;line-height:1.1}
+.lsteps button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.lsteps button.done:not(.on){border-color:#2E7D32;color:#2E7D32}
+.lsteps button.bad{border:2px solid var(--bad)!important;color:var(--bad)}
+.lsteps button.bad.on{background:var(--bad);color:#fff}
+.lstool{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-block-end:6px;font-size:13px;color:var(--mu)}
+.lstool button{border:1px solid var(--bd);background:var(--card);color:var(--g);border-radius:20px;padding:5px 10px;font-size:13px;font-weight:600;font-family:inherit}
+.lsbar{position:fixed;inset-inline:0;inset-block-end:0;z-index:6;display:flex;gap:8px;padding:8px 12px calc(env(safe-area-inset-bottom) + 8px);background:var(--card);border-block-start:1px solid var(--bd);box-shadow:0 -2px 8px rgba(0,0,0,.08)}
+.lsbar .btn{flex:1;padding:12px;margin:0}.lsbar .btn.alt{flex:.7}
+.stepmode{padding-block-end:80px}
+.stepmode > section.card.lsoff{display:none}
+#view-sentry.stepmode #sSave,#view-pentry.stepmode #pSave,#view-oentry.stepmode #oSave{display:none}
 </style>
 </head>
 <body>
@@ -128,11 +143,13 @@ details.ent[open] summary{border-block-end:1px dashed var(--bd);background:var(-
 <main>
 <!-- ============ EMPLOYEES LIST ============ -->
 <div id="view-elist">
+  <div class="bhead"><h2 data-t="Employees">Employees</h2><span><button class="btn alt" id="heLv" type="button" data-t="🏖 Leaves">🏖 Leaves</button><button class="btn" id="heAdd" type="button" data-t="+ Add employee">+ Add employee</button></span></div>
   <section class="card hidden" id="eDet"></section>
   <section class="card">
-    <h2 data-t="Employee summary">Employee summary</h2>
-    <div class="f"><label data-t="Search name, phone or village">Search name, phone or village</label>
-      <div class="qwrap"><input id="eQ" data-tp="All employees" placeholder="All employees" autocomplete="off"><button class="qx" id="eQx" type="button">×</button></div></div>
+    <div class="f">
+      <div class="qwrap"><input id="eQ" data-tp="Search name, phone or village" placeholder="Search name, phone or village" autocomplete="off"><button class="qx" id="eQx" type="button">×</button></div></div>
+    <button type="button" class="fold" id="eFold" aria-expanded="false" data-t="⋯ Filters & totals">⋯ Filters &amp; totals</button>
+    <div id="eFBody" class="hidden">
     <div class="row">
       <div class="f"><label data-t="Work">Work</label><select id="eRoleF"></select></div>
       <div class="f"><label data-t="Show">Show</label><select id="eShow">
@@ -144,12 +161,14 @@ details.ent[open] summary{border-block-end:1px dashed var(--bd);background:var(-
     </div>
     <div class="f"><label data-t="Sort by">Sort by</label><select id="eSort"><option value="bal" data-t="Highest pending">Highest pending</option><option value="name" data-t="Name">Name</option><option value="recent" data-t="Most recent">Most recent</option></select></div>
     <div class="rtiles" id="eTiles"></div>
+    </div>
     <div id="eList"></div>
   </section>
 </div>
 
 <!-- ============ ADD EMPLOYEE ============ -->
 <div id="view-eadd" class="hidden">
+  <button class="btn alt bkb" id="eaBack" type="button" data-t="← Back to employees">← Back to employees</button>
   <section class="card">
     <h2 id="eaTitle" data-t="Add employee">Add employee</h2>
     <div class="row">
@@ -181,8 +200,11 @@ details.ent[open] summary{border-block-end:1px dashed var(--bd);background:var(-
 
 <!-- ============ SALARY ENTRY ============ -->
 <div id="view-sentry" class="hidden">
-  <button class="btn alt wide" id="sNew" type="button" style="margin-block-end:12px" data-t="+ New salary">+ New salary</button>
+  <button class="btn alt bkb" id="bkS" type="button" data-t="← Back to salaries">← Back to salaries</button>
+  <button class="hidden" id="sNew" type="button"></button>
   <div class="editing hidden" id="sEditing"></div>
+  <div class="lstool"><span id="ssInfo"></span><span><b id="ssTot" style="color:var(--g);margin-inline-end:6px"></b><button type="button" id="ssMode"></button></span></div>
+  <div class="lsteps hidden" id="ssSteps"></div>
   <section class="card">
     <h2 data-t="Salary for employee">Salary for employee</h2>
     <div class="row">
@@ -221,20 +243,25 @@ details.ent[open] summary{border-block-end:1px dashed var(--bd);background:var(-
     <div id="sBal"></div>
   </section>
   <button class="btn wide" id="sSave" type="button" data-t="Save salary">Save salary</button>
-  <section class="card" style="margin-block-start:14px">
-    <h2 data-t="All monthly salaries at once">All monthly salaries at once</h2>
-    <div class="hint" data-t="Adds one full-month salary for every working monthly-salary employee who has no salary yet for the month above. Daily-wage employees are left out (their days differ).">Adds one full-month salary for every working monthly-salary employee who has no salary yet for the month above. Daily-wage employees are left out (their days differ).</div>
-    <button class="btn alt wide" id="sBulk" type="button" data-t="+ Add salaries for all monthly employees">+ Add salaries for all monthly employees</button>
-  </section>
+  <div class="lsbar hidden" id="ssBar"><button class="btn alt" id="ssPrev" type="button"></button><button class="btn" id="ssNext" type="button"></button></div>
 </div>
 
 <!-- ============ SALARY HISTORY ============ -->
 <div id="view-shist" class="hidden">
+  <div class="bhead"><h2 data-t="Salaries">Salaries</h2><span><button class="btn" id="hsNew" type="button" data-t="+ New salary">+ New salary</button></span></div>
   <section class="card">
-    <h2 data-t="Salaries (this phone)">Salaries (this phone)</h2>
-    <div class="f"><label data-t="Show month">Show month</label><select id="shMon"></select></div>
-    <div class="f"><label data-t="Search name, phone or ID">Search name, phone or ID</label>
-      <div class="qwrap"><input id="shQ" autocomplete="off"><button class="qx" id="shQx" type="button">×</button></div></div>
+    <button type="button" class="fold" id="sbFold" aria-expanded="false" data-t="👥 All monthly salaries at once">👥 All monthly salaries at once</button>
+    <div id="sbFBody" class="hidden">
+    <div class="f"><label data-t="Salary month">Salary month</label><input id="sbMonth" type="month"></div>
+    <div class="hint" data-t="Adds one salary for every monthly-salary employee who has no salary yet for this month. The month they joined or left is paid only for the days they were with you (salary × days ÷ days in the month). Months before joining or after leaving are skipped. Daily-wage employees are left out.">Adds one salary for every monthly-salary employee who has no salary yet for this month. The month they joined or left is paid only for the days they were with you (salary × days ÷ days in the month). Months before joining or after leaving are skipped. Daily-wage employees are left out.</div>
+    <button class="btn alt wide" id="sBulk" type="button" data-t="+ Add salaries for all monthly employees">+ Add salaries for all monthly employees</button>
+    </div>
+  </section>
+  <section class="card">
+    <div class="f">
+      <div class="qwrap"><input id="shQ" autocomplete="off" data-tp="Search name, phone or ID" placeholder="Search name, phone or ID"><button class="qx" id="shQx" type="button">×</button></div></div>
+    <button type="button" class="fold" id="shFold" aria-expanded="false" data-t="⋯ Filter by month">⋯ Filter by month</button>
+    <div id="shFBody" class="hidden"><div class="f"><label data-t="Show month">Show month</label><select id="shMon"></select></div></div>
     <div class="hint" id="shSum"></div>
     <div id="shList"></div>
   </section>
@@ -242,8 +269,11 @@ details.ent[open] summary{border-block-end:1px dashed var(--bd);background:var(-
 
 <!-- ============ PAYMENT ENTRY ============ -->
 <div id="view-pentry" class="hidden">
-  <button class="btn alt wide" id="pNew" type="button" style="margin-block-end:12px" data-t="+ New payment">+ New payment</button>
+  <button class="btn alt bkb" id="bkP" type="button" data-t="← Back to payments">← Back to payments</button>
+  <button class="hidden" id="pNew" type="button"></button>
   <div class="editing hidden" id="pEditing"></div>
+  <div class="lstool"><span id="psInfo"></span><span><b id="psTot" style="color:var(--g);margin-inline-end:6px"></b><button type="button" id="psMode"></button></span></div>
+  <div class="lsteps hidden" id="psSteps"></div>
   <section class="card">
     <h2 data-t="Payment">Payment</h2>
     <div class="row">
@@ -273,28 +303,35 @@ details.ent[open] summary{border-block-end:1px dashed var(--bd);background:var(-
     <div id="pBal"></div>
   </section>
   <button class="btn wide" id="pSave" type="button" data-t="Save payment">Save payment</button>
+  <div class="lsbar hidden" id="psBar"><button class="btn alt" id="psPrev" type="button"></button><button class="btn" id="psNext" type="button"></button></div>
 </div>
 
 <!-- ============ PAYMENT HISTORY ============ -->
 <div id="view-phist" class="hidden">
+  <div class="bhead"><h2 data-t="Payments">Payments</h2><span><button class="btn" id="hpNew" type="button" data-t="+ Add payment">+ Add payment</button></span></div>
   <section class="card">
-    <h2 data-t="Payments (this phone)">Payments (this phone)</h2>
+    <div class="f">
+      <div class="qwrap"><input id="phQ" autocomplete="off" data-tp="Search name, phone or ID" placeholder="Search name, phone or ID"><button class="qx" id="phQx" type="button">×</button></div></div>
+    <button type="button" class="fold" id="phFold" aria-expanded="false" data-t="⋯ Filters & totals">⋯ Filters &amp; totals</button>
+    <div id="phFBody" class="hidden">
     <div class="row">
       <div class="f"><label data-t="Show month">Show month</label><select id="phMon"></select></div>
       <div class="f"><label data-t="Purpose">Purpose</label><select id="phPur"></select></div>
     </div>
-    <div class="f"><label data-t="Search name, phone or ID">Search name, phone or ID</label>
-      <div class="qwrap"><input id="phQ" autocomplete="off"><button class="qx" id="phQx" type="button">×</button></div></div>
-    <div class="hint" id="phSum"></div>
     <div class="rtiles" id="phTiles"></div>
+    </div>
+    <div class="hint" id="phSum"></div>
     <div id="phList"></div>
   </section>
 </div>
 
 <!-- ============ OFFICE EXPENSE ENTRY ============ -->
 <div id="view-oentry" class="hidden">
-  <button class="btn alt wide" id="oNew" type="button" style="margin-block-end:12px" data-t="+ New office expense">+ New office expense</button>
+  <button class="btn alt bkb" id="bkO" type="button" data-t="← Back to office expenses">← Back to office expenses</button>
+  <button class="hidden" id="oNew" type="button"></button>
   <div class="editing hidden" id="oEditing"></div>
+  <div class="lstool"><span id="osInfo"></span><span><b id="osTot" style="color:var(--g);margin-inline-end:6px"></b><button type="button" id="osMode"></button></span></div>
+  <div class="lsteps hidden" id="osSteps"></div>
   <section class="card">
     <h2 data-t="Office expense">Office expense</h2>
     <div class="hint" data-t="Bike petrol, customer arrangements, rent, phone, internet, office maintenance – kept apart from employee salaries.">Bike petrol, customer arrangements, rent, phone, internet, office maintenance – kept apart from employee salaries.</div>
@@ -325,25 +362,65 @@ details.ent[open] summary{border-block-end:1px dashed var(--bd);background:var(-
     <div id="oBal"></div>
   </section>
   <button class="btn wide" id="oSave" type="button" data-t="Save expense">Save expense</button>
+  <div class="lsbar hidden" id="osBar"><button class="btn alt" id="osPrev" type="button"></button><button class="btn" id="osNext" type="button"></button></div>
 </div>
 
 <!-- ============ OFFICE EXPENSE HISTORY ============ -->
 <div id="view-ohist" class="hidden">
+  <div class="bhead"><h2 data-t="Office expenses">Office expenses</h2><span><button class="btn" id="hoNew" type="button" data-t="+ Add expense">+ Add expense</button></span></div>
   <section class="card">
-    <h2 data-t="Office expenses (this phone)">Office expenses (this phone)</h2>
+    <div class="f">
+      <div class="qwrap"><input id="ohQ" autocomplete="off" data-tp="Search details, vehicle or ID" placeholder="Search details, vehicle or ID"><button class="qx" id="ohQx" type="button">×</button></div></div>
+    <button type="button" class="fold" id="ohFold" aria-expanded="false" data-t="⋯ Filters, totals & report">⋯ Filters, totals &amp; report</button>
+    <div id="ohFBody" class="hidden">
     <div class="row">
       <div class="f"><label data-t="Show month">Show month</label><select id="ohMon"></select></div>
       <div class="f"><label data-t="Type">Type</label><select id="ohCat"></select></div>
     </div>
-    <div class="f"><label data-t="Search details, vehicle or ID">Search details, vehicle or ID</label>
-      <div class="qwrap"><input id="ohQ" autocomplete="off"><button class="qx" id="ohQx" type="button">×</button></div></div>
-    <div class="hint" id="ohSum"></div>
     <div class="rtiles" id="ohTiles"></div>
     <div class="btns">
       <button class="btn alt" id="ohPdf" type="button" data-t="📄 Report PDF">📄 Report PDF</button>
       <button class="btn alt" id="ohMail" type="button" data-t="✉️ Email report">✉️ Email report</button>
     </div>
+    </div>
+    <div class="hint" id="ohSum"></div>
     <div id="ohList"></div>
+  </section>
+</div>
+
+<!-- ============ LEAVES ============ -->
+<div id="view-lhist" class="hidden">
+  <button class="btn alt bkb" id="lhBack" type="button" data-t="← Back to employees">← Back to employees</button>
+  <div class="bhead"><h2 data-t="Leaves">Leaves</h2><span><button class="btn" id="hlNew" type="button" data-t="+ Add leave">+ Add leave</button></span></div>
+  <section class="card">
+    <div class="f"><div class="qwrap"><input id="lhQ" autocomplete="off" data-tp="Search name, phone or ID" placeholder="Search name, phone or ID"><button class="qx" id="lhQx" type="button">×</button></div></div>
+    <div class="f"><label data-t="Show month">Show month</label><select id="lhMon"></select></div>
+    <div class="hint" id="lhSum"></div>
+    <div id="lhList"></div>
+  </section>
+</div>
+<div id="view-lentry" class="hidden">
+  <button class="btn alt bkb" id="leBack" type="button" data-t="← Back to leaves">← Back to leaves</button>
+  <div class="editing hidden" id="lEditing"></div>
+  <section class="card">
+    <h2 data-t="Leave">Leave</h2>
+    <div class="f"><label data-t="Leave ID (auto)">Leave ID (auto)</label><input id="lId" readonly></div>
+    <div class="f"><label><span data-t="Employee">Employee</span> <span class="req">*</span></label>
+      <div class="qwrap" style="margin-block-end:6px"><input id="lEq" data-tp="Search name, phone or village" placeholder="Search name, phone or village" autocomplete="off"><button class="qx" id="lEqx" type="button">×</button></div>
+      <select id="lE"></select><div class="info" id="lEinfo"></div></div>
+    <div class="row">
+      <div class="f"><label><span data-t="From">From</span> <span class="req">*</span></label><input id="lFrom" type="date"></div>
+      <div class="f"><label><span data-t="To">To</span> <span class="req">*</span></label><input id="lTo" type="date"></div>
+    </div>
+    <div class="row">
+      <div class="f"><label data-t="Leave days">Leave days</label><input id="lDays" type="number" inputmode="decimal" min="0" step="0.5"></div>
+      <div class="f"><label data-t="Leave type">Leave type</label><div class="seg" id="lKind"></div></div>
+    </div>
+    <div class="f"><label data-t="Note">Note</label><input id="lNote" autocomplete="off"></div>
+    <div class="hint" data-t="Days are counted from the dates. Type 0.5 for a half day. Unpaid leave days are taken off the salary (monthly salary × days worked ÷ days in the month); paid leave is only recorded.">Days are counted from the dates. Type 0.5 for a half day. Unpaid leave days are taken off the salary (monthly salary × days worked ÷ days in the month); paid leave is only recorded.</div>
+    <div class="hint" id="lSum" style="font-weight:700"></div>
+    <div class="msg err" id="lMsg" style="color:var(--bad);font-weight:700"></div>
+    <button class="btn wide" id="lSave" type="button" data-t="Save leave">Save leave</button>
   </section>
 </div>
 
@@ -378,6 +455,7 @@ details.ent[open] summary{border-block-end:1px dashed var(--bd);background:var(-
     <div class="hint" data-t="Everything is saved on this phone. The Google Sheet and the emails keep a full copy.">Everything is saved on this phone. The Google Sheet and the emails keep a full copy.</div>
   </section>
 </div>
+<div class="hint" style="text-align:center" id="appVer">Employees 1.7 · 22-Dec-2026</div>
 </main>
 <div class="toast" id="toast"></div>
 <datalist id="evNames"></datalist><datalist id="oVehL"></datalist><datalist id="oToL2"></datalist><datalist id="oByL"></datalist>
@@ -397,7 +475,9 @@ var PURCOL={'Salary':'#2E7D32','Advance':'#558B2F','Future cut':'#B26A00','Maint
 var PURICON={'Salary':'💵','Advance':'⏩','Future cut':'🤝','Maintenance':'🔧','Lunch':'🍛','Event':'🎉','Other':'📌','Future cut paid back':'↩️','Advance return':'↩️'};
 var GEN='GEN';   /* "All staff (general)" – lunch, maintenance, events not for one person */
 var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-var TE={"+ Add employee": "+ ఉద్యోగి జోడించు", "+ Add payment": "+ చెల్లింపు జోడించు", "+ Add salaries for all monthly employees": "+ నెల జీతం ఉద్యోగులందరికీ జీతాలు జోడించు", "+ Add salary": "+ జీతం జోడించు", "+ New employee": "+ కొత్త ఉద్యోగి", "+ New payment": "+ కొత్త చెల్లింపు", "+ New salary": "+ కొత్త జీతం", "/day": "/రోజు", "/month": "/నెల", "Add a full-month salary for": "పూర్తి నెల జీతం జోడించాలా:", "Add employee": "ఉద్యోగి జోడించు", "Adds one full-month salary for every working monthly-salary employee who has no salary yet for the month above. Daily-wage employees are left out (their days differ).": "పై నెలకు ఇంకా జీతం లేని, పని చేస్తున్న ప్రతి నెల జీతం ఉద్యోగికి పూర్తి నెల జీతం జోడిస్తుంది. రోజు కూలీ ఉద్యోగులు చేర్చబడరు (వారి రోజులు మారుతాయి).", "Advance": "అడ్వాన్స్", "Advance return": "అడ్వాన్స్ వాపసు", "All employees": "అందరు ఉద్యోగులు", "All monthly salaries at once": "అన్ని నెల జీతాలు ఒకేసారి", "All months": "అన్ని నెలలు", "All purposes": "అన్ని కారణాలు", "All staff (general)": "అందరు సిబ్బంది (సాధారణ)", "All work": "అన్ని పనులు", "Amount ₹": "మొత్తం ₹", "Automatic email": "ఆటో ఈమెయిల్", "Balance": "బాకీ", "Balance ₹": "బాకీ ₹", "Bank transfer": "బ్యాంక్ బదిలీ", "Basic pay = days × wage per day": "బేసిక్ జీతం = రోజులు × రోజు కూలీ", "Basic pay = monthly salary × days worked ÷ days in month (leave days blank for a full month)": "బేసిక్ జీతం = నెల జీతం × పని చేసిన రోజులు ÷ నెలలో రోజులు (పూర్తి నెలకు రోజులు ఖాళీగా వదలండి)", "Basic pay ₹": "బేసిక్ జీతం ₹", "Bonus ₹": "బోనస్ ₹", "Cancel": "రద్దు", "Cash": "నగదు", "Cheque": "చెక్", "Cook": "వంటవాడు", "Cut from salary": "జీతం నుండి కోత", "Daily": "రోజు కూలీ", "Date": "తేదీ", "Days worked": "పని చేసిన రోజులు", "Deductions ₹": "కోతలు ₹", "Delete": "తొలగించు", "Delete employee": "ఉద్యోగిని తొలగించు", "Deleted": "తొలగించబడింది", "Details": "వివరాలు", "Driver": "డ్రైవర్", "Driller": "డ్రిల్లర్", "Driller + Driver": "డ్రిల్లర్ + డ్రైవర్", "EMPLOYEE STATEMENT": "ఉద్యోగి స్టేట్‌మెంట్", "Earned ₹": "సంపాదన ₹", "Edit employee": "ఉద్యోగి ఎడిట్", "Editing ": "మార్పు చేస్తున్నారు: ", "Email each entry automatically (Yes/No)": "ప్రతి నమోదును ఆటోగా ఈమెయిల్ చేయి (Yes/No)", "Email key (same as the Bill app)": "ఈమెయిల్ కీ (బిల్ యాప్ లోని కీ)", "Email link (same Google script link as the Bill app)": "ఈమెయిల్ లింక్ (బిల్ యాప్ లోని Google script లింక్)", "Email settings": "ఈమెయిల్ సెట్టింగ్స్", "Email statement PDF": "స్టేట్‌మెంట్ PDF ఇమెయిల్", "Employee": "ఉద్యోగి", "Employee balance": "ఉద్యోగి బాకీ", "Employee name": "ఉద్యోగి పేరు", "Employee summary": "ఉద్యోగుల సారాంశం", "Employees": "ఉద్యోగులు", "Employees app": "ఉద్యోగుల యాప్", "Enter the amount": "మొత్తం నమోదు చేయండి", "Enter the employee name": "ఉద్యోగి పేరు నమోదు చేయండి", "Enter the salary amount": "జీతం మొత్తం నమోదు చేయండి", "Entry": "నమోదు", "Event": "ఈవెంట్ / పండుగ", "Event / occasion": "ఈవెంట్ / సందర్భం", "Events & other": "ఈవెంట్లు & ఇతర", "Every employee, salary and payment you save, change or delete is emailed to the company Gmail with a PDF and a CSV, and kept in the Google Sheet (Employees, Employee Salaries, Employee Payments tabs). No internet? It waits and sends when you are back online.": "సేవ్, మార్పు లేదా తొలగించిన ప్రతి ఉద్యోగి, జీతం, చెల్లింపు PDF మరియు CSV తో కంపెనీ Gmail కు ఈమెయిల్ అవుతుంది మరియు Google షీట్‌లో ఉంటుంది. ఇంటర్నెట్ లేకపోతే, ఆన్‌లైన్ వచ్చినప్పుడు పంపబడుతుంది.", "Every working monthly employee already has a salary for": "పని చేస్తున్న నెల జీతం ఉద్యోగులందరికీ ఇప్పటికే జీతం ఉంది:", "Everything is saved on this phone. The Google Sheet and the emails keep a full copy.": "అన్నీ ఈ ఫోన్‌లో సేవ్ అవుతాయి. Google షీట్ మరియు ఈమెయిల్స్‌లో పూర్తి కాపీ ఉంటుంది.", "Export backup": "బ్యాకప్ ఎగుమతి", "Export for Excel (CSV)": "Excel కోసం ఎగుమతి (CSV)", "For salary (optional)": "ఏ జీతానికి (ఐచ్ఛికం)", "Generated": "తయారు చేసిన తేదీ", "Give money to cut later": "జీతంలో తర్వాత కోసే డబ్బు ఇవ్వు", "Future cut": "భవిష్యత్ కోత", "Future cut account (oldest first)": "భవిష్యత్ కోత ఖాతా (పాతవి ముందు)", "Future cut cut from this salary ₹": "ఈ జీతం నుండి భవిష్యత్ కోత కోత ₹", "Future cut cut is more than the future cut due": "భవిష్యత్ కోత కోత భవిష్యత్ కోత బాకీ కంటే ఎక్కువ", "Future cut due": "భవిష్యత్ కోత బాకీ", "Future cut due after": "తర్వాత భవిష్యత్ కోత బాకీ", "Future cut due before": "ముందు భవిష్యత్ కోత బాకీ", "Future cut due now": "ఇప్పుడు భవిష్యత్ కోత బాకీ", "Future cuts due": "భవిష్యత్ కోత బాకీలు", "Helper": "హెల్పర్", "Highest pending": "ఎక్కువ బాకీ", "History": "చరిత్ర", "Import backup": "బ్యాకప్ దిగుమతి", "Joined on": "చేరిన తేదీ", "Left": "మానేశారు", "Left the company": "మానేసినవారు", "Less future cut cut": "తగ్గింపు: భవిష్యత్ కోత కోత", "Given ₹": "ఇచ్చినది ₹", "Future cut paid back in cash": "భవిష్యత్ కోత నగదుగా తిరిగి", "Future cut paid back": "భవిష్యత్ కోత తిరిగి చెల్లింపు", "Lunch": "భోజనం", "Lunch, maint., events": "భోజనం, ఖర్చులు, ఈవెంట్లు", "Lunch, maintenance, events": "భోజనం, మెయింటెనెన్స్, ఈవెంట్లు", "Lunch, maintenance, events so far": "ఇప్పటి వరకు భోజనం, మెయింటెనెన్స్, ఈవెంట్లు", "Maintenance": "మెయింటెనెన్స్", "Making PDF…": "PDF తయారవుతోంది…", "Manikanta Borewells – Employees": "మణికంఠ బోర్‌వెల్స్ – ఉద్యోగులు", "Mechanic": "మెకానిక్", "Monthly": "నెల జీతం", "Most recent": "ఇటీవలివి", "Name": "పేరు", "New future cut": "కొత్త భవిష్యత్ కోత", "No employee found – add a new one": "ఉద్యోగి దొరకలేదు – కొత్తగా జోడించండి", "No employees yet. Tap + Add employee to add your drivers, operators and helpers.": "ఇంకా ఉద్యోగులు లేరు. డ్రైవర్లు, ఆపరేటర్లు, హెల్పర్లను జోడించడానికి + ఉద్యోగి జోడించు నొక్కండి.", "No future cut due.": "భవిష్యత్ కోత బాకీ లేదు.", "No payments yet.": "ఇంకా చెల్లింపులు లేవు.", "No salaries yet.": "ఇంకా జీతాలు లేవు.", "Not for one person – lunch, maintenance or event for the team.": "ఒక్కరికి కాదు – టీమ్ కోసం భోజనం, మెయింటెనెన్స్ లేదా ఈవెంట్.", "Note": "గమనిక", "Nothing matches your search.": "మీ శోధనకు సరిపోయేవి లేవు.", "Nothing yet.": "ఇంకా ఏమీ లేదు.", "Operator": "ఆపరేటర్", "Other": "ఇతర", "Overtime / bata ₹": "ఓవర్‌టైమ్ / బత్తా ₹", "PAYMENT VOUCHER": "చెల్లింపు వోచర్", "Page": "పేజీ", "Paid as": "చెల్లింపు విధానం", "Paid back now": "ఇప్పుడు తిరిగి చెల్లించినది", "Paid back ₹": "తిరిగి చెల్లించినది ₹", "Paid to": "చెల్లించినది", "Paid to employee": "ఉద్యోగికి చెల్లింపు", "Paid ₹": "చెల్లింపు ₹", "Payment": "చెల్లింపు", "Payment ID (auto)": "చెల్లింపు ID (ఆటో)", "Payments": "చెల్లింపులు", "Payments (this phone)": "చెల్లింపులు (ఈ ఫోన్)", "Phone number": "ఫోన్ నంబర్", "Phone number needs at least 10 digits": "ఫోన్ నంబర్‌కు కనీసం 10 అంకెలు ఉండాలి", "Phone storage & backup": "ఫోన్ నిల్వ & బ్యాకప్", "Pick one employee for salary, advance or future cut": "జీతం, అడ్వాన్స్ లేదా భవిష్యత్ కోతకు ఒక ఉద్యోగిని ఎంచుకోండి", "Pick the employee": "ఉద్యోగిని ఎంచుకోండి", "Pick the salary month": "జీతం నెల ఎంచుకోండి", "Place / village": "గ్రామం", "Purpose": "కారణం", "RECEIPT FROM EMPLOYEE": "ఉద్యోగి నుండి రసీదు", "Rate ₹": "రేటు ₹", "Received by": "తీసుకున్నవారు", "Received for": "ఎందుకు తీసుకున్నారు", "Received from employee": "ఉద్యోగి నుండి వచ్చింది", "Receiver signature": "తీసుకున్నవారి సంతకం", "Reference no.": "రిఫరెన్స్ నం.", "Returned now": "ఇప్పుడు వాపసు", "SALARY SLIP": "జీతం స్లిప్", "Salaries": "జీతాలు", "Salaries (this phone)": "జీతాలు (ఈ ఫోన్)", "Salary": "జీతం", "Salary ID (auto)": "జీతం ID (ఆటో)", "Salary account (oldest first)": "జీతం ఖాతా (పాతవి ముందు)", "Salary advance": "జీతం అడ్వాన్స్", "Salary advance after this payment": "ఈ చెల్లింపు తర్వాత జీతం అడ్వాన్స్", "Salary details": "జీతం వివరాలు", "Salary earned": "సంపాదించిన జీతం", "Salary for employee": "ఉద్యోగి జీతం", "Salary month": "జీతం నెల", "Salary paid": "చెల్లించిన జీతం", "Salary pending": "జీతం బాకీ", "Salary pending after": "తర్వాత జీతం బాకీ", "Salary pending after this payment": "ఈ చెల్లింపు తర్వాత జీతం బాకీ", "Salary pending after this salary": "ఈ జీతం తర్వాత జీతం బాకీ", "Salary pending before": "ముందు జీతం బాకీ", "Salary per month ₹": "నెల జీతం ₹", "Salary type": "జీతం రకం", "Save another?": "ఇంకొకటి సేవ్ చేయాలా?", "Save anyway?": "అయినా సేవ్ చేయాలా?", "Save employee": "ఉద్యోగి సేవ్", "Save payment": "చెల్లింపు సేవ్", "Save salary": "జీతం సేవ్", "Save settings": "సెట్టింగ్‌లు సేవ్ చేయి", "Saved": "సేవ్ అయింది", "Search name, phone or ID": "పేరు, ఫోన్ లేదా ID వెతకండి", "Search name, phone or village": "పేరు, ఫోన్ లేదా గ్రామం వెతకండి", "Send all employees, salaries and payments to the Google Sheet": "అన్ని ఉద్యోగులు, జీతాలు, చెల్లింపులను Google షీట్‌కు పంపండి", "Send waiting emails now": "పెండింగ్ ఈమెయిల్స్ ఇప్పుడే పంపు", "Share statement PDF": "స్టేట్‌మెంట్ PDF షేర్", "Show": "చూపించు", "Show month": "నెల ఎంచుకోండి", "Sort by": "క్రమం", "Statement date": "స్టేట్‌మెంట్ తేదీ", "Status": "స్థితి", "Supervisor": "సూపర్‌వైజర్", "Tap a salary or payment to see full details.": "పూర్తి వివరాల కోసం జీతం లేదా చెల్లింపును నొక్కండి.", "Team spending this month (after)": "ఈ నెల టీమ్ ఖర్చు (తర్వాత)", "Team spending this month (before)": "ఈ నెల టీమ్ ఖర్చు (ముందు)", "This does not change salary pending or future cut.": "ఇది జీతం బాకీ లేదా భవిష్యత్ కోతను మార్చదు.", "This is more than the future cut due": "ఇది భవిష్యత్ కోత బాకీ కంటే ఎక్కువ", "This payment": "ఈ చెల్లింపు", "This phone number is already saved for": "ఈ ఫోన్ నంబర్ ఇప్పటికే సేవ్ అయింది:", "This salary (to pay)": "ఈ జీతం (చెల్లించాల్సినది)", "Tip: if this employee stopped working, use Edit and set Status = Left to keep the history. Do that instead?": "సూచన: ఈ ఉద్యోగి పని మానేస్తే, ఎడిట్ చేసి స్థితి = మానేశారు పెట్టండి, చరిత్ర ఉంటుంది. అలా చేయాలా?", "To pay for this salary": "ఈ జీతానికి చెల్లించాల్సినది", "Total": "మొత్తం", "Total after this payment": "ఈ చెల్లింపు తర్వాత మొత్తం", "Total earned": "మొత్తం సంపాదన", "Total salary pending": "మొత్తం జీతం బాకీ", "UPI": "UPI", "Update": "అప్‌డేట్", "Update payment": "చెల్లింపు అప్‌డేట్", "Update salary": "జీతం అప్‌డేట్", "View all payments": "అన్ని చెల్లింపులు చూడండి", "View all salaries": "అన్ని జీతాలు చూడండి", "Wage per day ₹": "రోజు కూలీ ₹", "What for": "దేనికి", "With future cut due": "భవిష్యత్ కోత ఉన్నవారు", "Work": "పని", "Working": "పని చేస్తున్నారు", "Working now": "పని చేస్తున్నవారు", "a salary for": "జీతం", "days": "రోజులు", "earned": "సంపాదన", "email waiting": "ఇమెయిల్ పెండింగ్", "emailed": "ఇమెయిల్ అయింది", "emailing…": "ఇమెయిల్ పంపుతోంది…", "employee(s)": "ఉద్యోగి(లు)", "future cut cut": "భవిష్యత్ కోత కోత", "is already saved": "ఇప్పటికే సేవ్ అయింది", "newest first": "కొత్తవి ముందు", "of": "లో", "paid": "చెల్లించారు", "payment(s)": "చెల్లింపు(లు)", "received": "వచ్చింది", "salary(ies)": "జీతం(లు)", "to pay": "చెల్లించాల్సినది", "— Not for a specific salary —": "— ఏ జీతానికి కాదు —", "— Pick employee —": "— ఉద్యోగిని ఎంచుకోండి —", "✕ Close": "✕ మూసివేయి", "⤓ Restore from Google Sheet": "⤓ Google షీట్ నుండి తిరిగి పొందండి", "Office": "ఆఫీసు", "+ New office expense": "+ కొత్త ఆఫీసు ఖర్చు", "Office expense": "ఆఫీసు ఖర్చు", "Bike petrol, customer arrangements, rent, phone, internet, office maintenance – kept apart from employee salaries.": "బైక్ పెట్రోల్, కస్టమర్ ఏర్పాట్లు, అద్దె, ఫోన్, ఇంటర్నెట్, ఆఫీసు నిర్వహణ – ఉద్యోగుల జీతాల నుండి వేరుగా ఉంచబడతాయి.", "Expense ID (auto)": "ఖర్చు ID (ఆటో)", "Type of expense": "ఖర్చు రకం", "Bike / vehicle": "బైక్ / వాహనం", "Litres": "లీటర్లు", "Bill for month": "బిల్లు నెల", "Spent by (who paid)": "ఖర్చు చేసినవారు (ఎవరు చెల్లించారు)", "Office expenses this month": "ఈ నెల ఆఫీసు ఖర్చులు", "Save expense": "ఖర్చు సేవ్ చేయి", "Update expense": "ఖర్చు మార్చు", "Office expenses (this phone)": "ఆఫీసు ఖర్చులు (ఈ ఫోన్)", "Type": "రకం", "Search details, vehicle or ID": "వివరాలు, వాహనం లేదా ID వెతకండి", "📄 Report PDF": "📄 రిపోర్ట్ PDF", "✉️ Email report": "✉️ రిపోర్ట్ ఈమెయిల్", "Bike petrol": "బైక్ పెట్రోల్", "Customer arrangements": "కస్టమర్ ఏర్పాట్లు", "Office rent": "ఆఫీసు అద్దె", "Phone bill": "ఫోన్ బిల్లు", "Internet bill": "ఇంటర్నెట్ బిల్లు", "Electricity bill": "కరెంటు బిల్లు", "Office maintenance": "ఆఫీసు నిర్వహణ", "Stationery & printing": "స్టేషనరీ & ప్రింటింగ్", "Tea & snacks": "టీ & స్నాక్స్", "Petrol bunk / details": "పెట్రోల్ బంక్ / వివరాలు", "Paid to (owner / company)": "ఎవరికి చెల్లించారు (యజమాని / కంపెనీ)", "Customer / what for": "కస్టమర్ / దేనికోసం", "Paid to / details": "ఎవరికి / వివరాలు", "(before)": "(ముందు)", "This expense": "ఈ ఖర్చు", "All office expenses this month (after)": "ఈ నెల మొత్తం ఆఫీసు ఖర్చులు (తర్వాత)", "Office expenses are kept apart – they do not change any employee salary or future cut.": "ఆఫీసు ఖర్చులు వేరుగా ఉంటాయి – ఏ ఉద్యోగి జీతం లేదా భవిష్యత్ కోతను మార్చవు.", "Write what this expense is for": "ఈ ఖర్చు దేనికోసమో రాయండి", "All types": "అన్ని రకాలు", "expense(s)": "ఖర్చులు", "total": "మొత్తం", "No office expenses yet.": "ఇంకా ఆఫీసు ఖర్చులు లేవు.", "For month": "నెల కోసం", "Spent by": "ఖర్చు చేసినవారు", "EXPENSE VOUCHER": "ఖర్చు వోచర్", "Vehicle": "వాహనం", "All office expenses": "మొత్తం ఆఫీసు ఖర్చులు", "Signature": "సంతకం", "OFFICE EXPENSES": "ఆఫీసు ఖర్చులు", "By type": "రకం వారీగా", "Count": "సంఖ్య", "All expenses (oldest first)": "అన్ని ఖర్చులు (పాతవి ముందు)", "Every employee, salary, payment and office expense you save, change or delete is emailed to the company Gmail with a PDF and a CSV, and kept in the Google Sheet (Employees, Employee Salaries, Employee Payments, Office Expenses tabs). No internet? It waits and sends when you are back online.": "మీరు సేవ్ చేసే, మార్చే లేదా తొలగించే ప్రతి ఉద్యోగి, జీతం, చెల్లింపు మరియు ఆఫీసు ఖర్చు PDF మరియు CSV తో కంపెనీ Gmail కు పంపబడుతుంది, Google షీట్‌లో (Employees, Employee Salaries, Employee Payments, Office Expenses ట్యాబ్‌లు) ఉంచబడుతుంది. ఇంటర్నెట్ లేదా? ఆన్‌లైన్ అయినప్పుడు పంపుతుంది.", "Send everything to the Google Sheet": "అన్నీ Google షీట్‌కు పంపండి", "Left on": "మానేసిన తేదీ", "Employees are never deleted – choose Left when someone leaves. Their salaries and payments stay, and they are not shown for new entries.": "ఉద్యోగులను ఎప్పుడూ తొలగించరు – ఎవరైనా మానేస్తే 'మానేశారు' ఎంచుకోండి. వారి జీతాలు, చెల్లింపులు ఉంటాయి, కొత్త నమోదులకు చూపబడరు.", "ID proof": "గుర్తింపు పత్రం", "— none —": "— లేదు —", "Aadhaar": "ఆధార్", "Driving licence": "డ్రైవింగ్ లైసెన్స్", "ID number": "గుర్తింపు నంబర్", "Future cut per salary ₹ (optional)": "ప్రతి జీతంలో కోత ₹ (ఐచ్ఛికం)", "When money is given to cut later, this amount is filled in as the cut on each new salary (empty = cut all that is due).": "తర్వాత కోసే డబ్బు ఇచ్చినప్పుడు, ప్రతి కొత్త జీతంలో ఈ మొత్తం కోతగా వస్తుంది (ఖాళీ = బాకీ మొత్తం కోత).", "Photo": "ఫోటో", "📷 Choose photo": "📷 ఫోటో ఎంచుకో", "✕ Remove photo": "✕ ఫోటో తీసివేయి", "Could not read that picture.": "ఆ చిత్రం చదవలేకపోయాం.", "Aadhaar number must be 12 digits": "ఆధార్ నంబర్ 12 అంకెలు ఉండాలి"};
+var TE={"+ Add employee": "+ ఉద్యోగి జోడించు", "+ Add payment": "+ చెల్లింపు జోడించు", "+ Add salaries for all monthly employees": "+ నెల జీతం ఉద్యోగులందరికీ జీతాలు జోడించు", "+ Add salary": "+ జీతం జోడించు", "+ New employee": "+ కొత్త ఉద్యోగి", "+ New payment": "+ కొత్త చెల్లింపు", "+ New salary": "+ కొత్త జీతం", "/day": "/రోజు", "/month": "/నెల", "Add a full-month salary for": "పూర్తి నెల జీతం జోడించాలా:", "Add employee": "ఉద్యోగి జోడించు", "Adds one salary for every monthly-salary employee who has no salary yet for this month. The month they joined or left is paid only for the days they were with you (salary × days ÷ days in the month). Months before joining or after leaving are skipped. Daily-wage employees are left out.": "పై నెలకు ఇంకా జీతం లేని, పని చేస్తున్న ప్రతి నెల జీతం ఉద్యోగికి పూర్తి నెల జీతం జోడిస్తుంది. రోజు కూలీ ఉద్యోగులు చేర్చబడరు (వారి రోజులు మారుతాయి).", "Advance": "అడ్వాన్స్", "Advance return": "అడ్వాన్స్ వాపసు", "All employees": "అందరు ఉద్యోగులు", "All monthly salaries at once": "అన్ని నెల జీతాలు ఒకేసారి", "All months": "అన్ని నెలలు", "All purposes": "అన్ని కారణాలు", "All staff (general)": "అందరు సిబ్బంది (సాధారణ)", "All work": "అన్ని పనులు", "Amount ₹": "మొత్తం ₹", "Automatic email": "ఆటో ఈమెయిల్", "Balance": "బాకీ", "Balance ₹": "బాకీ ₹", "Bank transfer": "బ్యాంక్ బదిలీ", "Basic pay = days × wage per day": "బేసిక్ జీతం = రోజులు × రోజు కూలీ", "Basic pay = monthly salary × days worked ÷ days in month (leave days blank for a full month)": "బేసిక్ జీతం = నెల జీతం × పని చేసిన రోజులు ÷ నెలలో రోజులు (పూర్తి నెలకు రోజులు ఖాళీగా వదలండి)", "Basic pay ₹": "బేసిక్ జీతం ₹", "Bonus ₹": "బోనస్ ₹", "Cancel": "రద్దు", "Cash": "నగదు", "Cheque": "చెక్", "Cook": "వంటవాడు", "Cut from salary": "జీతం నుండి కోత", "Daily": "రోజు కూలీ", "Date": "తేదీ", "Days worked": "పని చేసిన రోజులు", "Deductions ₹": "కోతలు ₹", "Delete": "తొలగించు", "Delete employee": "ఉద్యోగిని తొలగించు", "Deleted": "తొలగించబడింది", "Details": "వివరాలు", "Driver": "డ్రైవర్", "Driller": "డ్రిల్లర్", "Driller + Driver": "డ్రిల్లర్ + డ్రైవర్", "EMPLOYEE STATEMENT": "ఉద్యోగి స్టేట్‌మెంట్", "Earned ₹": "సంపాదన ₹", "Edit employee": "ఉద్యోగి ఎడిట్", "Editing ": "మార్పు చేస్తున్నారు: ", "Email each entry automatically (Yes/No)": "ప్రతి నమోదును ఆటోగా ఈమెయిల్ చేయి (Yes/No)", "Email key (same as the Bill app)": "ఈమెయిల్ కీ (బిల్ యాప్ లోని కీ)", "Email link (same Google script link as the Bill app)": "ఈమెయిల్ లింక్ (బిల్ యాప్ లోని Google script లింక్)", "Email settings": "ఈమెయిల్ సెట్టింగ్స్", "Email statement PDF": "స్టేట్‌మెంట్ PDF ఇమెయిల్", "Employee": "ఉద్యోగి", "Employee balance": "ఉద్యోగి బాకీ", "Employee name": "ఉద్యోగి పేరు", "Employee summary": "ఉద్యోగుల సారాంశం", "Employees": "ఉద్యోగులు", "Employees app": "ఉద్యోగుల యాప్", "Enter the amount": "మొత్తం నమోదు చేయండి", "Enter the employee name": "ఉద్యోగి పేరు నమోదు చేయండి", "Enter the salary amount": "జీతం మొత్తం నమోదు చేయండి", "Entry": "నమోదు", "Event": "ఈవెంట్ / పండుగ", "Event / occasion": "ఈవెంట్ / సందర్భం", "Events & other": "ఈవెంట్లు & ఇతర", "Every employee, salary and payment you save, change or delete is emailed to the company Gmail with a PDF and a CSV, and kept in the Google Sheet (Employees, Employee Salaries, Employee Payments tabs). No internet? It waits and sends when you are back online.": "సేవ్, మార్పు లేదా తొలగించిన ప్రతి ఉద్యోగి, జీతం, చెల్లింపు PDF మరియు CSV తో కంపెనీ Gmail కు ఈమెయిల్ అవుతుంది మరియు Google షీట్‌లో ఉంటుంది. ఇంటర్నెట్ లేకపోతే, ఆన్‌లైన్ వచ్చినప్పుడు పంపబడుతుంది.", "Every working monthly employee already has a salary for": "పని చేస్తున్న నెల జీతం ఉద్యోగులందరికీ ఇప్పటికే జీతం ఉంది:", "Everything is saved on this phone. The Google Sheet and the emails keep a full copy.": "అన్నీ ఈ ఫోన్‌లో సేవ్ అవుతాయి. Google షీట్ మరియు ఈమెయిల్స్‌లో పూర్తి కాపీ ఉంటుంది.", "Export backup": "బ్యాకప్ ఎగుమతి", "Export for Excel (CSV)": "Excel కోసం ఎగుమతి (CSV)", "For salary (optional)": "ఏ జీతానికి (ఐచ్ఛికం)", "Generated": "తయారు చేసిన తేదీ", "Give money to cut later": "జీతంలో తర్వాత కోసే డబ్బు ఇవ్వు", "Future cut": "భవిష్యత్ కోత", "Future cut account (oldest first)": "భవిష్యత్ కోత ఖాతా (పాతవి ముందు)", "Future cut cut from this salary ₹": "ఈ జీతం నుండి భవిష్యత్ కోత కోత ₹", "Future cut cut is more than the future cut due": "భవిష్యత్ కోత కోత భవిష్యత్ కోత బాకీ కంటే ఎక్కువ", "Future cut due": "భవిష్యత్ కోత బాకీ", "Future cut due after": "తర్వాత భవిష్యత్ కోత బాకీ", "Future cut due before": "ముందు భవిష్యత్ కోత బాకీ", "Future cut due now": "ఇప్పుడు భవిష్యత్ కోత బాకీ", "Future cuts due": "భవిష్యత్ కోత బాకీలు", "Helper": "హెల్పర్", "Highest pending": "ఎక్కువ బాకీ", "History": "చరిత్ర", "Import backup": "బ్యాకప్ దిగుమతి", "Joined on": "చేరిన తేదీ", "Left": "మానేశారు", "Left the company": "మానేసినవారు", "Less future cut cut": "తగ్గింపు: భవిష్యత్ కోత కోత", "Given ₹": "ఇచ్చినది ₹", "Future cut paid back in cash": "భవిష్యత్ కోత నగదుగా తిరిగి", "Future cut paid back": "భవిష్యత్ కోత తిరిగి చెల్లింపు", "Lunch": "భోజనం", "Lunch, maint., events": "భోజనం, ఖర్చులు, ఈవెంట్లు", "Lunch, maintenance, events": "భోజనం, మెయింటెనెన్స్, ఈవెంట్లు", "Lunch, maintenance, events so far": "ఇప్పటి వరకు భోజనం, మెయింటెనెన్స్, ఈవెంట్లు", "Maintenance": "మెయింటెనెన్స్", "Making PDF…": "PDF తయారవుతోంది…", "Manikanta Borewells – Employees": "మణికంఠ బోర్‌వెల్స్ – ఉద్యోగులు", "Mechanic": "మెకానిక్", "Monthly": "నెల జీతం", "Most recent": "ఇటీవలివి", "Name": "పేరు", "New future cut": "కొత్త భవిష్యత్ కోత", "No employee found – add a new one": "ఉద్యోగి దొరకలేదు – కొత్తగా జోడించండి", "No employees yet. Tap + Add employee to add your drivers, operators and helpers.": "ఇంకా ఉద్యోగులు లేరు. డ్రైవర్లు, ఆపరేటర్లు, హెల్పర్లను జోడించడానికి + ఉద్యోగి జోడించు నొక్కండి.", "No future cut due.": "భవిష్యత్ కోత బాకీ లేదు.", "No payments yet.": "ఇంకా చెల్లింపులు లేవు.", "No salaries yet.": "ఇంకా జీతాలు లేవు.", "Not for one person – lunch, maintenance or event for the team.": "ఒక్కరికి కాదు – టీమ్ కోసం భోజనం, మెయింటెనెన్స్ లేదా ఈవెంట్.", "Note": "గమనిక", "Nothing matches your search.": "మీ శోధనకు సరిపోయేవి లేవు.", "Nothing yet.": "ఇంకా ఏమీ లేదు.", "Operator": "ఆపరేటర్", "Other": "ఇతర", "Overtime / bata ₹": "ఓవర్‌టైమ్ / బత్తా ₹", "PAYMENT VOUCHER": "చెల్లింపు వోచర్", "Page": "పేజీ", "Paid as": "చెల్లింపు విధానం", "Paid back now": "ఇప్పుడు తిరిగి చెల్లించినది", "Paid back ₹": "తిరిగి చెల్లించినది ₹", "Paid to": "చెల్లించినది", "Paid to employee": "ఉద్యోగికి చెల్లింపు", "Paid ₹": "చెల్లింపు ₹", "Payment": "చెల్లింపు", "Payment ID (auto)": "చెల్లింపు ID (ఆటో)", "Payments": "చెల్లింపులు", "Payments (this phone)": "చెల్లింపులు (ఈ ఫోన్)", "Phone number": "ఫోన్ నంబర్", "Phone number needs at least 10 digits": "ఫోన్ నంబర్‌కు కనీసం 10 అంకెలు ఉండాలి", "Phone storage & backup": "ఫోన్ నిల్వ & బ్యాకప్", "Pick one employee for salary, advance or future cut": "జీతం, అడ్వాన్స్ లేదా భవిష్యత్ కోతకు ఒక ఉద్యోగిని ఎంచుకోండి", "Pick the employee": "ఉద్యోగిని ఎంచుకోండి", "Pick the salary month": "జీతం నెల ఎంచుకోండి", "Place / village": "గ్రామం", "Purpose": "కారణం", "RECEIPT FROM EMPLOYEE": "ఉద్యోగి నుండి రసీదు", "Rate ₹": "రేటు ₹", "Received by": "తీసుకున్నవారు", "Received for": "ఎందుకు తీసుకున్నారు", "Received from employee": "ఉద్యోగి నుండి వచ్చింది", "Receiver signature": "తీసుకున్నవారి సంతకం", "Reference no.": "రిఫరెన్స్ నం.", "Returned now": "ఇప్పుడు వాపసు", "SALARY SLIP": "జీతం స్లిప్", "Salaries": "జీతాలు", "Salaries (this phone)": "జీతాలు (ఈ ఫోన్)", "Salary": "జీతం", "Salary ID (auto)": "జీతం ID (ఆటో)", "Salary account (oldest first)": "జీతం ఖాతా (పాతవి ముందు)", "Salary advance": "జీతం అడ్వాన్స్", "Salary advance after this payment": "ఈ చెల్లింపు తర్వాత జీతం అడ్వాన్స్", "Salary details": "జీతం వివరాలు", "Salary earned": "సంపాదించిన జీతం", "Salary for employee": "ఉద్యోగి జీతం", "Salary month": "జీతం నెల", "Salary paid": "చెల్లించిన జీతం", "Salary pending": "జీతం బాకీ", "Salary pending after": "తర్వాత జీతం బాకీ", "Salary pending after this payment": "ఈ చెల్లింపు తర్వాత జీతం బాకీ", "Salary pending after this salary": "ఈ జీతం తర్వాత జీతం బాకీ", "Salary pending before": "ముందు జీతం బాకీ", "Salary per month ₹": "నెల జీతం ₹", "Salary type": "జీతం రకం", "Save another?": "ఇంకొకటి సేవ్ చేయాలా?", "Save anyway?": "అయినా సేవ్ చేయాలా?", "Save employee": "ఉద్యోగి సేవ్", "Save payment": "చెల్లింపు సేవ్", "Save salary": "జీతం సేవ్", "Save settings": "సెట్టింగ్‌లు సేవ్ చేయి", "Saved": "సేవ్ అయింది", "Search name, phone or ID": "పేరు, ఫోన్ లేదా ID వెతకండి", "Search name, phone or village": "పేరు, ఫోన్ లేదా గ్రామం వెతకండి", "Send all employees, salaries and payments to the Google Sheet": "అన్ని ఉద్యోగులు, జీతాలు, చెల్లింపులను Google షీట్‌కు పంపండి", "Send waiting emails now": "పెండింగ్ ఈమెయిల్స్ ఇప్పుడే పంపు", "Share statement PDF": "స్టేట్‌మెంట్ PDF షేర్", "Show": "చూపించు", "Show month": "నెల ఎంచుకోండి", "Sort by": "క్రమం", "Statement date": "స్టేట్‌మెంట్ తేదీ", "Status": "స్థితి", "Supervisor": "సూపర్‌వైజర్", "Tap a salary or payment to see full details.": "పూర్తి వివరాల కోసం జీతం లేదా చెల్లింపును నొక్కండి.", "Team spending this month (after)": "ఈ నెల టీమ్ ఖర్చు (తర్వాత)", "Team spending this month (before)": "ఈ నెల టీమ్ ఖర్చు (ముందు)", "This does not change salary pending or future cut.": "ఇది జీతం బాకీ లేదా భవిష్యత్ కోతను మార్చదు.", "This is more than the future cut due": "ఇది భవిష్యత్ కోత బాకీ కంటే ఎక్కువ", "This payment": "ఈ చెల్లింపు", "This phone number is already saved for": "ఈ ఫోన్ నంబర్ ఇప్పటికే సేవ్ అయింది:", "This salary (to pay)": "ఈ జీతం (చెల్లించాల్సినది)", "Tip: if this employee stopped working, use Edit and set Status = Left to keep the history. Do that instead?": "సూచన: ఈ ఉద్యోగి పని మానేస్తే, ఎడిట్ చేసి స్థితి = మానేశారు పెట్టండి, చరిత్ర ఉంటుంది. అలా చేయాలా?", "To pay for this salary": "ఈ జీతానికి చెల్లించాల్సినది", "Total": "మొత్తం", "Total after this payment": "ఈ చెల్లింపు తర్వాత మొత్తం", "Total earned": "మొత్తం సంపాదన", "Total salary pending": "మొత్తం జీతం బాకీ", "UPI": "UPI", "Update": "అప్‌డేట్", "Update payment": "చెల్లింపు అప్‌డేట్", "Update salary": "జీతం అప్‌డేట్", "View all payments": "అన్ని చెల్లింపులు చూడండి", "View all salaries": "అన్ని జీతాలు చూడండి", "Wage per day ₹": "రోజు కూలీ ₹", "What for": "దేనికి", "With future cut due": "భవిష్యత్ కోత ఉన్నవారు", "Work": "పని", "Working": "పని చేస్తున్నారు", "Working now": "పని చేస్తున్నవారు", "a salary for": "జీతం", "days": "రోజులు", "earned": "సంపాదన", "email waiting": "ఇమెయిల్ పెండింగ్", "emailed": "ఇమెయిల్ అయింది", "emailing…": "ఇమెయిల్ పంపుతోంది…", "employee(s)": "ఉద్యోగి(లు)", "future cut cut": "భవిష్యత్ కోత కోత", "is already saved": "ఇప్పటికే సేవ్ అయింది", "newest first": "కొత్తవి ముందు", "of": "లో", "paid": "చెల్లించారు", "payment(s)": "చెల్లింపు(లు)", "received": "వచ్చింది", "salary(ies)": "జీతం(లు)", "to pay": "చెల్లించాల్సినది", "— Not for a specific salary —": "— ఏ జీతానికి కాదు —", "— Pick employee —": "— ఉద్యోగిని ఎంచుకోండి —", "✕ Close": "✕ మూసివేయి", "⤓ Restore from Google Sheet": "⤓ Google షీట్ నుండి తిరిగి పొందండి", "Office": "ఆఫీసు", "+ New office expense": "+ కొత్త ఆఫీసు ఖర్చు", "Office expense": "ఆఫీసు ఖర్చు", "Bike petrol, customer arrangements, rent, phone, internet, office maintenance – kept apart from employee salaries.": "బైక్ పెట్రోల్, కస్టమర్ ఏర్పాట్లు, అద్దె, ఫోన్, ఇంటర్నెట్, ఆఫీసు నిర్వహణ – ఉద్యోగుల జీతాల నుండి వేరుగా ఉంచబడతాయి.", "Expense ID (auto)": "ఖర్చు ID (ఆటో)", "Type of expense": "ఖర్చు రకం", "Bike / vehicle": "బైక్ / వాహనం", "Litres": "లీటర్లు", "Bill for month": "బిల్లు నెల", "Spent by (who paid)": "ఖర్చు చేసినవారు (ఎవరు చెల్లించారు)", "Office expenses this month": "ఈ నెల ఆఫీసు ఖర్చులు", "Save expense": "ఖర్చు సేవ్ చేయి", "Update expense": "ఖర్చు మార్చు", "Office expenses (this phone)": "ఆఫీసు ఖర్చులు (ఈ ఫోన్)", "Type": "రకం", "Search details, vehicle or ID": "వివరాలు, వాహనం లేదా ID వెతకండి", "📄 Report PDF": "📄 రిపోర్ట్ PDF", "✉️ Email report": "✉️ రిపోర్ట్ ఈమెయిల్", "Bike petrol": "బైక్ పెట్రోల్", "Customer arrangements": "కస్టమర్ ఏర్పాట్లు", "Office rent": "ఆఫీసు అద్దె", "Phone bill": "ఫోన్ బిల్లు", "Internet bill": "ఇంటర్నెట్ బిల్లు", "Electricity bill": "కరెంటు బిల్లు", "Office maintenance": "ఆఫీసు నిర్వహణ", "Stationery & printing": "స్టేషనరీ & ప్రింటింగ్", "Tea & snacks": "టీ & స్నాక్స్", "Petrol bunk / details": "పెట్రోల్ బంక్ / వివరాలు", "Paid to (owner / company)": "ఎవరికి చెల్లించారు (యజమాని / కంపెనీ)", "Customer / what for": "కస్టమర్ / దేనికోసం", "Paid to / details": "ఎవరికి / వివరాలు", "(before)": "(ముందు)", "This expense": "ఈ ఖర్చు", "All office expenses this month (after)": "ఈ నెల మొత్తం ఆఫీసు ఖర్చులు (తర్వాత)", "Office expenses are kept apart – they do not change any employee salary or future cut.": "ఆఫీసు ఖర్చులు వేరుగా ఉంటాయి – ఏ ఉద్యోగి జీతం లేదా భవిష్యత్ కోతను మార్చవు.", "Write what this expense is for": "ఈ ఖర్చు దేనికోసమో రాయండి", "All types": "అన్ని రకాలు", "expense(s)": "ఖర్చులు", "total": "మొత్తం", "No office expenses yet.": "ఇంకా ఆఫీసు ఖర్చులు లేవు.", "For month": "నెల కోసం", "Spent by": "ఖర్చు చేసినవారు", "EXPENSE VOUCHER": "ఖర్చు వోచర్", "Vehicle": "వాహనం", "All office expenses": "మొత్తం ఆఫీసు ఖర్చులు", "Signature": "సంతకం", "OFFICE EXPENSES": "ఆఫీసు ఖర్చులు", "By type": "రకం వారీగా", "Count": "సంఖ్య", "All expenses (oldest first)": "అన్ని ఖర్చులు (పాతవి ముందు)", "Every employee, salary, payment and office expense you save, change or delete is emailed to the company Gmail with a PDF and a CSV, and kept in the Google Sheet (Employees, Employee Salaries, Employee Payments, Office Expenses tabs). No internet? It waits and sends when you are back online.": "మీరు సేవ్ చేసే, మార్చే లేదా తొలగించే ప్రతి ఉద్యోగి, జీతం, చెల్లింపు మరియు ఆఫీసు ఖర్చు PDF మరియు CSV తో కంపెనీ Gmail కు పంపబడుతుంది, Google షీట్‌లో (Employees, Employee Salaries, Employee Payments, Office Expenses ట్యాబ్‌లు) ఉంచబడుతుంది. ఇంటర్నెట్ లేదా? ఆన్‌లైన్ అయినప్పుడు పంపుతుంది.", "Send everything to the Google Sheet": "అన్నీ Google షీట్‌కు పంపండి", "Left on": "మానేసిన తేదీ", "Employees are never deleted – choose Left when someone leaves. Their salaries and payments stay, and they are not shown for new entries.": "ఉద్యోగులను ఎప్పుడూ తొలగించరు – ఎవరైనా మానేస్తే 'మానేశారు' ఎంచుకోండి. వారి జీతాలు, చెల్లింపులు ఉంటాయి, కొత్త నమోదులకు చూపబడరు.", "ID proof": "గుర్తింపు పత్రం", "— none —": "— లేదు —", "Aadhaar": "ఆధార్", "Driving licence": "డ్రైవింగ్ లైసెన్స్", "ID number": "గుర్తింపు నంబర్", "Future cut per salary ₹ (optional)": "ప్రతి జీతంలో కోత ₹ (ఐచ్ఛికం)", "When money is given to cut later, this amount is filled in as the cut on each new salary (empty = cut all that is due).": "తర్వాత కోసే డబ్బు ఇచ్చినప్పుడు, ప్రతి కొత్త జీతంలో ఈ మొత్తం కోతగా వస్తుంది (ఖాళీ = బాకీ మొత్తం కోత).", "Photo": "ఫోటో", "📷 Choose photo": "📷 ఫోటో ఎంచుకో", "✕ Remove photo": "✕ ఫోటో తీసివేయి", "Could not read that picture.": "ఆ చిత్రం చదవలేకపోయాం.", "Aadhaar number must be 12 digits": "ఆధార్ నంబర్ 12 అంకెలు ఉండాలి"};
+Object.assign(TE,{"Add leave": "సెలవు జోడించు", "Leave ID (auto)": "సెలవు ID (ఆటో)", "Enter the number of leave days": "సెలవు రోజులు ఇవ్వండి", "without this one": "ఇది కాకుండా", "days": "రోజులు"});
+Object.assign(TE,{"Adds one salary for every monthly-salary employee who has no salary yet for this month. The month they joined or left is paid only for the days they were with you (salary × days ÷ days in the month). Months before joining or after leaving are skipped. Daily-wage employees are left out.": "ఈ నెలకు ఇంకా జీతం లేని ప్రతి నెల జీత ఉద్యోగికి ఒక జీతం జోడిస్తుంది. చేరిన లేదా వెళ్లిన నెలలో ఉన్న రోజులకే జీతం (జీతం × రోజులు ÷ నెల రోజులు). చేరక ముందు, వెళ్లిన తర్వాత నెలలు వదిలేస్తుంది. రోజు కూలీ ఉద్యోగులు ఉండరు.", "Add salaries for": "జీతాలు జోడించండి:", "joined": "చేరారు", "left": "వెళ్లారు", "days": "రోజులు"});
 var memStore={};
 /* Large storage: employees, salaries, payments and the email queue live in the phone database (IndexedDB).
    Falls back to basic storage (about 5 MB) if the database is not available. */
@@ -426,7 +506,7 @@ function today(){var d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffse
 function nowStr(){var d=new Date();return today()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
 function dmy(s){if(!s)return '';var p=String(s).split('-');return p.length===3?p[2]+'-'+MON[+p[1]-1]+'-'+p[0]:s;}
 function monTxt(m){if(!m)return '';var p=String(m).split('-');return p.length>=2?MON[+p[1]-1]+' '+p[0]:m;}
-function idDate(s){var p=String(s||today()).split('-');return p[0].slice(2)+MON[+p[1]-1]+p[2];}
+function idDate(s){var p=String(s||today()).split('-');return p[2]+MON[+p[1]-1]+p[0];}
 function daysIn(m){var p=String(m||'').split('-');if(p.length<2)return 30;return new Date(+p[0],+p[1],0).getDate();}
 function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('show');},2600);}
 var GENEMP={id:GEN,name:'All staff (general)',phone:'',role:'',payType:'',rate:0,village:'',status:'Working'};
@@ -546,9 +626,9 @@ async function sendMails(manual){
   if(navigator.onLine===false){if(manual)toast('No internet. Will send when online.');mailStatus();return;}
   SENDING=true;var sent=0,err='',done=[];
   for(var i=0;i<q.length;i++){var it=q[i];
-    try{var pdf='',ex=(!it.del&&it.kind!=='emp')?entryById(it.id):null;if(ex){try{pdf=u8b64(entryPdf(ex));}catch(pe){pdf='';}}
+    try{var pdf='',ex=(!it.del&&it.kind!=='emp'&&it.kind!=='lv')?entryById(it.id):null;if(ex){try{pdf=u8b64(entryPdf(ex));}catch(pe){pdf='';}}
       var j=await post({key:S.mailKey||'',type:'emp',kind:it.kind,id:it.id,del:!!it.del,subject:it.subject,body:it.body,html:it.html,csv:it.csv,csvName:it.csvName,pdf:pdf,pdfName:pdf?it.id+'.pdf':''});
-      if(j&&j.ok){done.push(it.qid);sent++;if(!it.del){var x=it.kind==='emp'?empById(it.id):entryById(it.id);if(x)x.mailed=nowStr();}}
+      if(j&&j.ok){done.push(it.qid);sent++;if(!it.del){var x=it.kind==='emp'?empById(it.id):it.kind==='lv'?lvById(it.id):entryById(it.id);if(x)x.mailed=nowStr();}}
       else{err=(j&&j.error)||'unknown error';break;}}catch(e){err=(e&&e.message)||String(e);break;}}
   SENDING=false;persist();setQ(getQ().filter(function(x){return done.indexOf(x.qid)<0;}));
   if(err)lsSet(EKEY,err);else lsDel(EKEY);
@@ -649,7 +729,7 @@ function stmtName(m){return 'Employee-Statement_'+m.id+'_'+String(m.name).replac
 /* ---------------- Navigation ---------------- */
 var SEC='e',TAB={e:'elist',s:'sentry',p:'pentry',o:'oentry'};
 var TABS={e:[['elist','Employees'],['eadd','+ Add employee']],s:[['sentry','Entry'],['shist','History']],p:[['pentry','Entry'],['phist','History']],o:[['oentry','Entry'],['ohist','History']]};
-var VIEWS=['elist','eadd','sentry','shist','pentry','phist','oentry','ohist','set'];
+var VIEWS=['elist','eadd','sentry','shist','pentry','phist','oentry','ohist','lhist','lentry','set'];
 function go(sec,tab){SEC=sec;if(tab)TAB[sec]=tab;var cur=sec==='set'?'set':TAB[sec];
   VIEWS.forEach(function(v){$('view-'+v).classList.toggle('hidden',v!==cur);});
   document.querySelectorAll('#secrow button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-sec')===sec);});
@@ -701,7 +781,7 @@ function renderEDet(){var m=ESEL&&empById(ESEL),el=$('eDet');if(!m||m.id===GEN){
    +'<div class="rt red"><b class="'+(s.loanDue>0.004?'adv':'')+'">'+rs(s.loanDue)+'</b><span>🤝 '+esc(T('Future cut due'))+'</span></div><div class="rt"><b>'+rs(s.earned)+'</b><span>'+esc(T('Total earned'))+' ('+s.ns+')</span></div><div class="rt"><b>'+rs(s.salPaid)+'</b><span>'+esc(T('Salary paid'))+'</span></div>'
    +'<div class="rt"><b>'+rs(s.lunch)+'</b><span>🍛 '+esc(T('Lunch'))+'</span></div><div class="rt"><b>'+rs(s.maint)+'</b><span>🔧 '+esc(T('Maintenance'))+'</span></div><div class="rt"><b>'+rs(s.event+s.other)+'</b><span>🎉 '+esc(T('Events & other'))+'</span></div></div>'
    +'<div class="btns"><button class="btn" type="button" data-a="sal">'+esc(T('+ Add salary'))+'</button><button class="btn" type="button" data-a="pay">'+esc(T('+ Add payment'))+'</button>'
-   +'<button class="btn alt" type="button" data-a="loan">🤝 '+esc(T('Give money to cut later'))+'</button><button class="btn alt" type="button" data-a="back">↩️ '+esc(T('Future cut paid back in cash'))+'</button></div>'
+   +'<button class="btn alt" type="button" data-a="loan">🤝 '+esc(T('Give money to cut later'))+'</button><button class="btn alt" type="button" data-a="back">↩️ '+esc(T('Future cut paid back in cash'))+'</button><button class="btn alt" type="button" data-a="leave">🏖 '+esc(T('Add leave'))+'</button></div>'+(function(){var mo=today().slice(0,7),lv=lvMonth(m.id,mo);return lv>0?'<div class="hint" style="font-weight:700;color:#E08A00">🏖 '+esc(T('Unpaid leave this month'))+': '+lv+' '+esc(T('days'))+'</div>':'';})()
    +'<div class="hint" style="margin-block-start:10px">'+esc(T('Tap a salary or payment to see full details.'))+'</div>'
    +'<details class="fold"><summary>🧾 '+esc(T('View all salaries'))+' ('+SL.length+') <small>'+esc(T('newest first'))+'</small></summary>'+(SL.length?SL.map(entCard).join(''):'<div class="empty">'+esc(T('No salaries yet.'))+'</div>')+'</details>'
    +'<details class="fold"><summary>💰 '+esc(T('View all payments'))+' ('+PL.length+') <small>'+esc(T('newest first'))+'</small></summary>'+(PL.length?PL.map(entCard).join(''):'<div class="empty">'+esc(T('No payments yet.'))+'</div>')+'</details>'
@@ -812,14 +892,22 @@ $('sSave').addEventListener('click',function(){
   newSal('');renderSEntry();});
 function loadSal(e){SEDIT=e.id;SE=e.empId;BASIC_MANUAL=true;$('sEq').value='';$('sDate').value=e.date;$('sMonth').value=e.month;$('sDays').value=e.days===''||e.days==null?'':e.days;$('sRate').value=e.rate||'';$('sBasic').value=e.basic||'';
   $('sOt').value=e.ot||'';$('sBonus').value=e.bonus||'';$('sDed').value=e.ded||'';$('sLoan').value=e.loanCut||'';$('sNote').value=e.note||'';go('s','sentry');}
-$('sBulk').addEventListener('click',function(){var month=$('sMonth').value||today().slice(0,7),date=$('sDate').value||today();
-  var L=db.employees.filter(function(m){return m.status!=='Left'&&m.payType!=='Daily'&&num(m.rate)>0&&!sals(m.id).some(function(x){return x.month===month;});});
+/* 1.6: part-month salary in the joining and leaving month; skip months before joining / after leaving */
+function salPart(m,month){var dim=daysIn(month),first=month+'-01',last=month+'-'+String(dim).padStart(2,'0'),j=String(m.joined||'').slice(0,10),l=String(m.leftOn||'').slice(0,10);
+  if(j&&j>last)return null;if(l&&l<first)return null;if(m.status==='Left'&&!l)return null;
+  var from=j&&j>first?+j.slice(8,10):1,to=l&&l<last?+l.slice(8,10):dim,days=to-from+1;if(days<=0)return null;
+  var lv=lvDays(m.id,month+'-'+String(from).padStart(2,'0'),month+'-'+String(to).padStart(2,'0'));days=Math.max(0,Math.round((days-lv)*100)/100);
+  var amt=days>=dim?num(m.rate):Math.round(num(m.rate)*days/dim);
+  var why=[from>1?T('joined')+' '+dmy(j):'',to<dim?T('left')+' '+dmy(l):'',lv>0?lv+' '+T('days')+' '+T('unpaid leave'):''].filter(Boolean).join(', ');
+  return {days:days,dim:dim,amt:amt,part:days<dim,why:why};}
+$('sBulk').addEventListener('click',function(){var month=$('sbMonth').value||today().slice(0,7),date=today();
+  var L=[];db.employees.forEach(function(m){if(m.payType==='Daily'||!(num(m.rate)>0)||sals(m.id).some(function(x){return x.month===month;}))return;var pt=salPart(m,month);if(pt&&pt.amt>0)L.push({m:m,pt:pt});});
   if(!L.length){toast(T('Every working monthly employee already has a salary for')+' '+monTxt(month));return;}
-  var tot=L.reduce(function(t,m){return t+num(m.rate);},0);
-  if(!confirm(T('Add a full-month salary for')+' '+monTxt(month)+':\n'+L.map(function(m){return '• '+m.name+' '+rs(m.rate);}).join('\n')+'\n'+T('Total')+' '+rs(tot)+'?'))return;
-  L.forEach(function(m){var e={id:nextId('ES-'+idDate(date)+'-',db.entries),type:'sal',empId:m.id,date:date,month:month,payType:'Monthly',days:daysIn(month),rate:num(m.rate),basic:num(m.rate),ot:0,bonus:0,ded:0,gross:num(m.rate),loanCut:0,net:num(m.rate),note:'',savedAt:nowStr(),mailed:''};db.entries.push(e);});
-  persist();L.forEach(function(m){mailSal(sals(m.id).filter(function(x){return x.month===month;}).slice(-1)[0],'new');});
-  toast(T('Saved')+' '+L.length+' '+T('salary(ies)')+' · '+rs(tot));renderSEntry();});
+  var tot=L.reduce(function(t,x){return t+x.pt.amt;},0);
+  if(!confirm(T('Add salaries for')+' '+monTxt(month)+':\n'+L.map(function(x){return '• '+x.m.name+' '+rs(x.pt.amt)+(x.pt.part?' ('+x.pt.days+' '+T('of')+' '+x.pt.dim+' '+T('days')+', '+x.pt.why+')':'');}).join('\n')+'\n'+T('Total')+' '+rs(tot)+'?'))return;
+  L.forEach(function(x){var m=x.m,pt=x.pt,e={id:nextId('ES-'+idDate(date)+'-',db.entries),type:'sal',empId:m.id,date:date,month:month,payType:'Monthly',days:pt.days,rate:num(m.rate),basic:pt.amt,ot:0,bonus:0,ded:0,gross:pt.amt,loanCut:0,net:pt.amt,note:pt.part?(pt.days+'/'+pt.dim+' days – '+pt.why):'',savedAt:nowStr(),mailed:''};db.entries.push(e);});
+  persist();L.forEach(function(x){mailSal(sals(x.m.id).filter(function(y){return y.month===month;}).slice(-1)[0],'new');});
+  toast(T('Saved')+' '+L.length+' '+T('salary(ies)')+' · '+rs(tot));renderAll();});
 
 /* ---------------- Payment entry ---------------- */
 var PE='',PEDIT=null,PMODE='Cash',PDIR='out',PPUR='Salary';
@@ -1013,7 +1101,7 @@ $('sSaveSet').addEventListener('click',function(){S.autoMail=$('sAuto').value;S.
 $('mNow').addEventListener('click',function(){sendMails(true);});
 $('mSync').addEventListener('click',async function(){if(!S.mailUrl){toast('Add the email link in Settings first.');return;}if(navigator.onLine===false){toast('No internet. Try again when online.');return;}
   toast('Sending to the Google Sheet…');
-  try{var j=await post({key:S.mailKey||'',type:'empsync',employees:toCsv(empRows(db.employees)),salaries:toCsv(salRows(sals())),pays:toCsv(payRows(pays())),offs:toCsv(offRows(offs()))});
+  try{var j=await post({key:S.mailKey||'',type:'empsync',employees:toCsv(empRows(db.employees)),salaries:toCsv(salRows(sals())),pays:toCsv(payRows(pays())),offs:toCsv(offRows(offs())),leaves:toCsv(lvRows(LV()))});
     toast(j&&j.ok?'Google Sheet updated ✓ ('+db.employees.length+' employees, '+sals().length+' salaries, '+pays().length+' payments, '+offs().length+' office expenses)':'Not sent: '+((j&&j.error)||'?'));}catch(e){toast('Not sent: '+((e&&e.message)||e));}});
 $('mRestore').addEventListener('click',async function(){if(!S.mailUrl){toast('Add the email link in Settings first.');return;}if(navigator.onLine===false){toast('No internet. Try again when online.');return;}
   if(!confirm('Bring back employees, salaries, payments and office expenses from the Google Sheet? Nothing on this phone is deleted.'))return;toast('Downloading…');
@@ -1023,7 +1111,8 @@ $('mRestore').addEventListener('click',async function(){if(!S.mailUrl){toast('Ad
     parseCsv(j.salaries).forEach(function(r){if(!r['Salary ID']||entryById(r['Salary ID']))return;db.entries.push({id:r['Salary ID'],type:'sal',empId:r['Employee ID'],date:r['Date'],month:r['Month'],payType:r['Salary Type']||'Monthly',days:dv(r['Days']),rate:num(r['Rate']),basic:num(r['Basic']),ot:num(r['Overtime/Bata']),bonus:num(r['Bonus']),ded:num(r['Deductions']),gross:num(r['Earned']),loanCut:num(r['Future Cut']),net:num(r['To Pay']),note:r['Note'],savedAt:r['Saved At'],mailed:'Google Sheet'});ns++;});
     parseCsv(j.pays).forEach(function(r){if(!r['Payment ID']||entryById(r['Payment ID']))return;db.entries.push({id:r['Payment ID'],type:'pay',empId:r['Employee ID'],date:r['Date'],dir:r['Direction']==='Received'?'in':'out',purpose:r['Purpose']||'Other',event:r['Event'],amount:num(r['Amount']),mode:r['Mode']||'Cash',ref:r['Reference No'],salId:r['For Salary'],note:r['Note'],savedAt:r['Saved At'],mailed:'Google Sheet'});np++;});
     var no=0;parseCsv(j.offs).forEach(function(r){if(!r['Expense ID']||entryById(r['Expense ID']))return;db.entries.push({id:r['Expense ID'],type:'off',date:r['Date'],cat:r['Category']||'Other',month:r['For Month'],paidTo:r['Paid To / Details'],vehicle:r['Vehicle'],litres:r['Litres']===''||r['Litres']==null?'':num(r['Litres']),by:r['Spent By'],amount:num(r['Amount']),mode:r['Mode']||'Cash',ref:r['Reference No'],note:r['Note'],savedAt:r['Saved At'],mailed:'Google Sheet'});no++;});
-    persist();renderAll();toast('Restored '+ne+' employees, '+ns+' salaries, '+np+' payments, '+no+' office expenses');}catch(e){toast('Not restored: '+((e&&e.message)||e));}});
+    var nl=0;if(j.leaves)parseCsv(j.leaves).forEach(function(r){if(!r['Leave ID']||lvById(r['Leave ID']))return;LV().push({id:r['Leave ID'],empId:r['Employee ID'],from:String(r['From']).slice(0,10),to:String(r['To']).slice(0,10),days:num(r['Days']),kind:r['Type']==='Paid'?'Paid':'Unpaid',note:r['Note']||'',savedAt:r['Saved At'],mailed:'Google Sheet'});nl++;});
+    persist();renderAll();toast('Restored '+ne+' employees, '+ns+' salaries, '+np+' payments, '+no+' office expenses'+(nl?', '+nl+' leaves':''));}catch(e){toast('Not restored: '+((e&&e.message)||e));}});
 function download(name,text,type){if(window.AndroidPrinter&&typeof window.AndroidPrinter.shareFile==='function'){window.AndroidPrinter.shareFile(name,String(text).replace(/^\ufeff/,''));return;}var blob=new Blob([text],{type:type});
   try{var f=new File([blob],name,{type:type});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(function(){});return;}}catch(e){}
   var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();}
@@ -1040,11 +1129,135 @@ $('bkCsv').addEventListener('click',function(){var rows=[['Date','ID','Employee'
   download('mb-employees-'+today()+'.csv','\ufeff'+toCsv(rows),'text/csv');});
 
 /* ---------------- Render ---------------- */
+/* ===== 1.7: Leaves – unpaid leave days are taken off the salary ===== */
+Object.assign(TE,{"Leaves":"సెలవులు","🏖 Leaves":"🏖 సెలవులు","+ Add leave":"+ సెలవు జోడించు","🏖 Add leave":"🏖 సెలవు జోడించు","Leave":"సెలవు","From":"నుండి","To":"వరకు","Leave days":"సెలవు రోజులు","Unpaid":"జీతం లేదు","Paid":"జీతంతో","Leave type":"సెలవు రకం","Save leave":"సెలవు సేవ్","Update leave":"సెలవు అప్‌డేట్","← Back to leaves":"← సెలవులకు వెనుకకు","Unpaid leave":"జీతం లేని సెలవు","unpaid leave":"జీతం లేని సెలవు","No leaves yet.":"ఇంకా సెలవులు లేవు.","Pick the dates":"తేదీలు ఎంచుకోండి","To date is before From date":"వరకు తేదీ నుండి తేదీ కంటే ముందుంది","This leave overlaps another leave":"ఈ సెలవు ఇంకో సెలవుతో కలుస్తోంది","Unpaid leave this month":"ఈ నెల జీతం లేని సెలవు","taken off the days worked":"పని రోజుల నుండి తగ్గించబడింది","All months":"అన్ని నెలలు","Days are counted from the dates. Type 0.5 for a half day. Unpaid leave days are taken off the salary (monthly salary × days worked ÷ days in the month); paid leave is only recorded.":"తేదీల నుండి రోజులు లెక్కిస్తారు. అర రోజుకు 0.5 ఇవ్వండి. జీతం లేని సెలవు రోజులు జీతం నుండి తగ్గుతాయి; జీతంతో సెలవు నమోదు మాత్రమే."});
+var LCOLS=['Leave ID','Employee ID','Employee Name','From','To','Days','Type','Note','Saved At'];
+function LV(){if(!db.leaves)db.leaves=[];return db.leaves;}
+function lvById(id){return LV().filter(function(x){return x.id===id;})[0]||null;}
+function lvRows(L){return [LCOLS].concat(L.map(function(x){var m=empById(x.empId)||{};return [x.id,x.empId,m.name||'',x.from,x.to,x.days,x.kind,x.note||'',x.savedAt||''];}));}
+function dCount(a,b){return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/864e5)+1;}
+/* unpaid leave days of one employee inside [from,to] (dates yyyy-mm-dd); half days kept in proportion */
+function lvDays(eid,from,to,skip){var t=0;LV().forEach(function(x){if(x.empId!==eid||x.kind==='Paid'||x.id===skip)return;var a=x.from>from?x.from:from,b=x.to<to?x.to:to;if(a>b)return;
+  var span=dCount(x.from,x.to),ov=dCount(a,b);t+=span>0?num(x.days)*ov/span:0;});return Math.round(t*100)/100;}
+function lvMonth(eid,month){var dim=daysIn(month);return lvDays(eid,month+'-01',month+'-'+String(dim).padStart(2,'0'));}
+function lvKv(x){var m=empById(x.empId)||{};return [['Leave ID',x.id],['Employee',m.name],['Phone',m.phone],['From',dmy(x.from)],['To',dmy(x.to)],['Days',x.days],['Type',x.kind],['Note',x.note]];}
+function mailLv(x,act){var pre=PRE[act]+'EMPLOYEE LEAVE',del=act==='del',kv=lvKv(x),m=empById(x.empId)||{};if(del)kv.push(['Deleted on',nowStr()]);
+  var mon=String(x.from).slice(0,7),line=m.name?T('Unpaid leave')+' '+monTxt(mon)+': '+lvMonth(x.empId,mon)+' '+T('days'):'';
+  queue({kind:'lv',id:x.id,del:del,subject:pre+' | '+x.id+' | '+clean(m.name)+' | '+dmy(x.from)+(x.to!==x.from?' – '+dmy(x.to):'')+' | '+x.days+' day(s) | '+x.kind,
+    html:wrap(pre+' – '+(m.name||''),del?'#B3261E':'#E08A00',kvTable(kv)+(line?'<p style="font-size:13px"><b>'+esc(line)+'</b></p>':'')),body:bodyOf(pre,kv,line?[line]:[]),
+    csv:toCsv(lvRows([x])),csvName:x.id+(del?' (deleted)':'')+'.csv'});}
+var LEDIT=null,LE='',LKIND='Unpaid',LDAYS_TYPED=false;
+function newLv(eid){LEDIT=null;LE=eid||'';LKIND='Unpaid';LDAYS_TYPED=false;$('lFrom').value=today();$('lTo').value=today();$('lDays').value='1';$('lNote').value='';$('lEq').value='';$('lMsg').textContent='';}
+function lvAuto(){if(LDAYS_TYPED)return;var a=$('lFrom').value,b=$('lTo').value;$('lDays').value=a&&b&&b>=a?dCount(a,b):'';}
+function renderLEntry(keep){if(!keep)LE=fillESel('lE','lEq',LE,false);$('lId').value=LEDIT||nextId('EL-'+idDate($('lFrom').value||today())+'-',LV());
+  $('lEinfo').innerHTML=LE?eInfo(LE):'';drawSeg('lKind',['Unpaid','Paid'],LKIND);
+  $('lEditing').classList.toggle('hidden',!LEDIT);$('lEditing').textContent=LEDIT?T('Editing ')+LEDIT:'';$('lSave').textContent=T(LEDIT?'Update leave':'Save leave');
+  var mon=($('lFrom').value||today()).slice(0,7);$('lSum').textContent=LE?T('Unpaid leave')+' '+monTxt(mon)+': '+lvDays(LE,mon+'-01',mon+'-31',LEDIT)+' '+T('days')+' ('+T('without this one')+')':'';}
+$('lEq').addEventListener('input',function(){LE=fillESel('lE','lEq','',false);renderLEntry(true);});
+$('lEqx').addEventListener('click',function(){$('lEq').value='';renderLEntry();});
+$('lE').addEventListener('change',function(){LE=this.value;renderLEntry(true);});
+['lFrom','lTo'].forEach(function(id){$(id).addEventListener('change',function(){if(id==='lFrom'&&(!$('lTo').value||$('lTo').value<$('lFrom').value))$('lTo').value=$('lFrom').value;lvAuto();renderLEntry(true);});});
+$('lDays').addEventListener('input',function(){LDAYS_TYPED=true;});
+$('lKind').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;LKIND=b.getAttribute('data-v');drawSeg('lKind',['Unpaid','Paid'],LKIND);});
+$('lSave').addEventListener('click',function(){var m=empById(LE),a=$('lFrom').value,b=$('lTo').value,d=num($('lDays').value),er='';
+  if(!m||m.id===GEN)er=T('Pick the employee');else if(!a||!b)er=T('Pick the dates');else if(b<a)er=T('To date is before From date');else if(!(d>0))er=T('Enter the number of leave days');
+  else if(LV().some(function(x){return x.empId===m.id&&x.id!==LEDIT&&!(x.to<a||x.from>b);}))er=T('This leave overlaps another leave');
+  if(er){$('lMsg').textContent='⚠ '+er;toast(er);return;}
+  var x,act;if(LEDIT){x=lvById(LEDIT);act='upd';}else{x={id:nextId('EL-'+idDate(a)+'-',LV())};LV().push(x);act='new';}
+  x.empId=m.id;x.from=a;x.to=b;x.days=d;x.kind=LKIND;x.note=$('lNote').value.trim();x.savedAt=nowStr();
+  persist();mailLv(x,act);toast(T('Saved')+' '+x.id+' · '+m.name+' · '+d+' '+T('days'));go('e','lhist');});
+function loadLv(x){LEDIT=x.id;LE=x.empId;LKIND=x.kind||'Unpaid';LDAYS_TYPED=num(x.days)!==dCount(x.from,x.to);$('lEq').value='';$('lFrom').value=x.from;$('lTo').value=x.to;$('lDays').value=x.days;$('lNote').value=x.note||'';$('lMsg').textContent='';go('e','lentry');}
+function renderLHist(){var q=$('lhQ').value.trim().toLowerCase(),mons={};LV().forEach(function(x){mons[String(x.from).slice(0,7)]=1;});
+  var cur=$('lhMon').value,mk=Object.keys(mons).sort().reverse();$('lhMon').innerHTML='<option value="">'+esc(T('All months'))+'</option>'+mk.map(function(k){return '<option value="'+k+'">'+esc(monTxt(k))+'</option>';}).join('');$('lhMon').value=mk.indexOf(cur)>=0?cur:'';cur=$('lhMon').value;
+  var L=LV().filter(function(x){var m=empById(x.empId)||{};return (!cur||String(x.from).slice(0,7)===cur||String(x.to).slice(0,7)===cur)&&(!q||[x.id,m.name,m.phone,x.note].some(function(v){return String(v||'').toLowerCase().indexOf(q)>=0;}));}).sort(function(a,b){return a.from<b.from?1:-1;});
+  var un=0,pd=0;L.forEach(function(x){if(x.kind==='Paid')pd+=num(x.days);else un+=num(x.days);});
+  $('lhSum').textContent=L.length?L.length+' '+T('Leaves').toLowerCase()+' · '+T('Unpaid')+' '+un+' · '+T('Paid')+' '+pd+' '+T('days'):'';
+  $('lhList').innerHTML=L.length?L.map(function(x){var m=empById(x.empId)||{name:'?'};return '<div class="hcard" style="border-inline-start-color:'+(x.kind==='Paid'?'#2E7D32':'#E08A00')+'"><div class="hrow"><b>'+(m.photo?'<img class="av" src="'+esc(m.photo)+'" alt=""> ':'')+esc(m.name)+'</b><b>'+x.days+' '+esc(T('days'))+'</b></div>'
+    +'<div class="hmeta"><b>'+esc(x.id)+'</b> · 🏖 '+esc(dmy(x.from))+(x.to!==x.from?' – '+esc(dmy(x.to)):'')+' · '+esc(T(x.kind))+(x.note?' · '+esc(x.note):'')+'</div>'
+    +'<div class="hacts">'+telA(m.phone)+' '+mailTag(x)+'<span class="sp"><button class="btn alt sm" type="button" data-lup="'+esc(x.id)+'">✏️ '+esc(T('Update'))+'</button><button class="btn del sm" type="button" data-ldel="'+esc(x.id)+'">'+esc(T('Delete'))+'</button></span></div></div>';}).join('')
+    :'<div class="empty">'+esc(T(LV().length?'Nothing matches your search.':'No leaves yet.'))+'</div>';}
+['lhQ','lhMon'].forEach(function(id){$(id).addEventListener(id==='lhQ'?'input':'change',renderLHist);});
+$('lhQx').addEventListener('click',function(){$('lhQ').value='';renderLHist();});
+$('lhList').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;var u=b.getAttribute('data-lup'),d=b.getAttribute('data-ldel'),x=lvById(u||d);if(!x)return;
+  if(u){loadLv(x);return;}if(!confirm('Delete '+x.id+'?'))return;db.leaves=LV().filter(function(y){return y.id!==x.id;});persist();mailLv(x,'del');toast(T('Deleted')+' '+x.id);renderLHist();});
+$('heLv').addEventListener('click',function(){go('e','lhist');});
+$('hlNew').addEventListener('click',function(){newLv(ESEL||'');go('e','lentry');});
+$('lhBack').addEventListener('click',function(){go('e','elist');});
+$('leBack').addEventListener('click',function(){go('e','lhist');});
+$('eDet').addEventListener('click',function(ev){var b=ev.target.closest('[data-a="leave"]');if(!b)return;ev.stopImmediatePropagation();newLv(ESEL);go('e','lentry');},true);
+/* salary: unpaid leave days come off the days worked */
+var fe0=fillFromEmp;fillFromEmp=function(reset){var m=empById(SE);if(reset&&m&&m.payType!=='Daily'&&!SEDIT){var lv=lvMonth(m.id,$('sMonth').value);fe0.call(this,true);if(lv>0){$('sDays').value=Math.max(0,daysIn($('sMonth').value)-lv);calcBasic();sTotals();}return;}return fe0.apply(this,arguments);};
+$('sMonth').addEventListener('change',function(){var m=empById(SE);if(m&&m.payType!=='Daily'&&!SEDIT){var lv=lvMonth(m.id,this.value);if(lv>0){$('sDays').value=Math.max(0,daysIn(this.value)-lv);calcBasic();sTotals();}}});
+var st0=sTotals;sTotals=function(){var r=st0.apply(this,arguments);try{var m=empById(SE);if(m&&m.id!==GEN&&$('sMonth').value){var lv=lvMonth(m.id,$('sMonth').value);if(lv>0)$('sCalc').textContent+=' · 🏖 '+T('Unpaid leave this month')+': '+lv+' '+T('days')+(m.payType!=='Daily'?' ('+T('taken off the days worked')+')':'');}}catch(e){}return r;};
+
+/* ===== 1.5: Bore Log-style lists (top-right add, ← Back) and step-by-step salary, payment and office expense entry ===== */
+(function(){
+Object.assign(TE,{"Employee":"ఉద్యోగి","Salary":"జీతం","Payment":"చెల్లింపు","Expense":"ఖర్చు","Review":"సమీక్ష","Step":"దశ","of":"లో","Next ▶":"తర్వాత ▶","◀ Back":"◀ వెనుకకు","One page":"ఒకే పేజీ","Steps":"దశలు","Cancel":"రద్దు","Total":"మొత్తం","💾 Save salary":"💾 జీతం సేవ్","💾 Update salary":"💾 జీతం అప్‌డేట్","💾 Save payment":"💾 చెల్లింపు సేవ్","💾 Update payment":"💾 చెల్లింపు అప్‌డేట్","💾 Save expense":"💾 ఖర్చు సేవ్","💾 Update expense":"💾 ఖర్చు అప్‌డేట్","Salaries":"జీతాలు","Payments":"చెల్లింపులు","Office expenses":"ఆఫీస్ ఖర్చులు","+ Add employee":"+ ఉద్యోగి జోడించు","+ New salary":"+ కొత్త జీతం","+ Add payment":"+ చెల్లింపు జోడించు","+ Add expense":"+ ఖర్చు జోడించు","← Back to employees":"← ఉద్యోగులకు వెనుకకు","← Back to salaries":"← జీతాలకు వెనుకకు","← Back to payments":"← చెల్లింపులకు వెనుకకు","← Back to office expenses":"← ఆఫీస్ ఖర్చులకు వెనుకకు","⋯ Filters & totals":"⋯ ఫిల్టర్లు & మొత్తాలు","⋯ Filter by month":"⋯ నెల వారీగా ఫిల్టర్","⋯ Filters, totals & report":"⋯ ఫిల్టర్లు, మొత్తాలు & నివేదిక","👥 All monthly salaries at once":"👥 అన్ని నెల జీతాలు ఒకేసారి","Salary month":"జీతం నెల","Employees 1.7 · 22-Dec-2026":"Employees 1.7 · 22-Dec-2026"});
+var LIST={e:'elist',s:'shist',p:'phist',o:'ohist'};
+TAB.s='shist';TAB.p='phist';TAB.o='ohist';
+$('secrow').addEventListener('click',function(ev){var b=ev.target.closest('button');if(!b)return;ev.stopImmediatePropagation();var sc=b.getAttribute('data-sec');go(sc,LIST[sc]);},true);
+$('heAdd').addEventListener('click',function(){resetEmpForm();ERET=null;go('e','eadd');});
+$('hsNew').addEventListener('click',function(){newSal('');go('s','sentry');});
+$('hpNew').addEventListener('click',function(){newPay('');go('p','pentry');});
+$('hoNew').addEventListener('click',function(){newOff();go('o','oentry');});
+$('eaBack').addEventListener('click',function(){$('eaCancel').click();});
+$('bkS').addEventListener('click',function(){go('s','shist');});
+$('bkP').addEventListener('click',function(){go('p','phist');});
+$('bkO').addEventListener('click',function(){go('o','ohist');});
+function fold(btn,body){$(btn).addEventListener('click',function(){var o=$(body).classList.toggle('hidden');$(btn).setAttribute('aria-expanded',o?'false':'true');});}
+fold('eFold','eFBody');fold('shFold','shFBody');fold('phFold','phFBody');fold('ohFold','ohFBody');fold('sbFold','sbFBody');
+$('sbMonth').value=today().slice(0,7);
+var CFG={
+  sentry:{p:'ss',save:'sSave',back:'s',S:[{t:'Employee',i:'👷'},{t:'Salary',i:'🧾'},{t:'Review',i:'✅'}],
+    bad:function(){var b={},m=empById(SE);if(!m||m.id===GEN||!$('sMonth').value)b[0]=1;try{var c=salCalc();if(c.gross<=0&&!c.cut)b[1]=1;}catch(e){}return b;},
+    total:function(){try{return salCalc().net;}catch(e){return 0;}},saveTxt:function(){return SEDIT?'💾 Update salary':'💾 Save salary';}},
+  pentry:{p:'ps',save:'pSave',back:'p',S:[{t:'Employee',i:'👷'},{t:'Payment',i:'💰'},{t:'Review',i:'✅'}],
+    bad:function(){var b={};if(!empById(PE))b[0]=1;if(!(num($('pAmt').value)>0))b[1]=1;return b;},
+    total:function(){return num($('pAmt').value);},saveTxt:function(){return PEDIT?'💾 Update payment':'💾 Save payment';}},
+  oentry:{p:'os',save:'oSave',back:'o',S:[{t:'Expense',i:'🏢'},{t:'Payment',i:'💰'},{t:'Review',i:'✅'}],
+    bad:function(){var b={};if(OCAT==='Other'&&!$('oTo').value.trim()&&!$('oNote').value.trim())b[0]=1;if(!(num($('oAmt').value)>0))b[1]=1;return b;},
+    total:function(){return num($('oAmt').value);},saveTxt:function(){return OEDIT?'💾 Update expense':'💾 Save expense';}}};
+var POS={},SEEN={};Object.keys(CFG).forEach(function(v){POS[v]=0;SEEN[v]={};});
+function mode(){return lsGet('mb_emp_layout')||'steps';}
+function cards(v){return Array.prototype.slice.call(document.querySelectorAll('#view-'+v+' > section.card'));}
+function cur(){return SEC==='set'?'set':TAB[SEC];}
+function draw(v){var c=CFG[v];if(!c)return;var p=c.p,on=mode()==='steps',L=POS[v];$('view-'+v).classList.toggle('stepmode',on);
+  $(p+'Steps').classList.toggle('hidden',!on);$(p+'Bar').classList.toggle('hidden',!on||cur()!==v);
+  $(p+'Mode').textContent=on?'📜 '+T('One page'):'🪜 '+T('Steps');
+  $(p+'Info').textContent=on?T('Step')+' '+(L+1)+' '+T('of')+' '+c.S.length+' · '+T(c.S[L].t):'';
+  $(p+'Tot').textContent=T('Total')+' '+rs(c.total());
+  cards(v).forEach(function(el,k){el.classList.toggle('lsoff',on&&k!==L);});
+  var b=c.bad();SEEN[v][L]=1;
+  $(p+'Steps').innerHTML=c.S.map(function(S,i){return '<button type="button" data-st="'+i+'" class="'+(i===L?'on ':'')+(SEEN[v][i]&&i!==L?'done ':'')+(b[i]&&(SEEN[v][i]||i<L)?'bad':'')+'"><b>'+S.i+'</b>'+esc(T(S.t))+'</button>';}).join('');
+  $(p+'Prev').textContent=L===0?'✕ '+T('Cancel'):T('◀ Back');
+  $(p+'Next').textContent=L===c.S.length-1?T(c.saveTxt()):T('Next ▶');}
+function step(v,i){POS[v]=Math.max(0,Math.min(CFG[v].S.length-1,i));draw(v);window.scrollTo(0,0);}
+Object.keys(CFG).forEach(function(v){var c=CFG[v],p=c.p;
+  $(p+'Steps').addEventListener('click',function(e){var b=e.target.closest('[data-st]');if(b)step(v,+b.getAttribute('data-st'));});
+  $(p+'Prev').addEventListener('click',function(){if(POS[v]===0)go(c.back,LIST[c.back]);else step(v,POS[v]-1);});
+  $(p+'Next').addEventListener('click',function(){if(POS[v]===c.S.length-1)$(c.save).click();else step(v,POS[v]+1);});
+  $(p+'Mode').addEventListener('click',function(){lsSet('mb_emp_layout',mode()==='steps'?'page':'steps');draw(v);window.scrollTo(0,0);});
+  $(c.save).addEventListener('click',function(){if(mode()!=='steps'||cur()!==v)return;var b=c.bad(),k=Object.keys(b).map(Number).sort()[0];
+    if(k!=null&&!isNaN(k)){c.S.forEach(function(S,i){SEEN[v][i]=1;});step(v,k);}},true);
+  $('view-'+v).addEventListener('input',function(){try{$(p+'Tot').textContent=T('Total')+' '+rs(c.total());}catch(e){}});});
+var g0=go;go=function(sec,tab){var before=cur();g0.apply(this,arguments);var now=cur();
+  if(CFG[now]&&before!==now){POS[now]=0;SEEN[now]={};}
+  Object.keys(CFG).forEach(function(v){try{draw(v);}catch(e){}});};
+/* after saving, go back to the list */
+var ms0=mailSal;mailSal=function(e,act){var r=ms0.apply(this,arguments);if(act!=='del'&&cur()==='sentry')setTimeout(function(){go('s','shist');},0);return r;};
+var mp0=mailPay;mailPay=function(e,act){var r=mp0.apply(this,arguments);if(act!=='del'&&cur()==='pentry')setTimeout(function(){go('p','phist');},0);return r;};
+var mo0=mailOff;mailOff=function(e,act){var r=mo0.apply(this,arguments);if(act!=='del'&&cur()==='oentry')setTimeout(function(){go('o','ohist');},0);return r;};
+var al=applyLang;applyLang=function(){al.apply(this,arguments);Object.keys(CFG).forEach(function(v){try{draw(v);}catch(e){}});};
+window.ESTEP={step:step,pos:POS,draw:draw,cfg:CFG,go:function(a,b){go(a,b);}};
+Object.keys(CFG).forEach(function(v){draw(v);});
+})();
+
 function renderAll(){var cur=SEC==='set'?'set':TAB[SEC];
   if(cur==='elist'){renderEList();renderEDet();}
   else if(cur==='sentry')renderSEntry();else if(cur==='pentry')renderPEntry();
   else if(cur==='shist'||cur==='phist')renderHist();
   else if(cur==='oentry')renderOEntry();else if(cur==='ohist')renderOHist();
+  else if(cur==='lhist')renderLHist();else if(cur==='lentry')renderLEntry();
   else if(cur==='set'){fillSet();mailStatus();storageInfo();}}
 function storageInfo(){var el=$('stoInfo');if(!el)return;var used=(lsGet(KEY)||'').length+(lsGet(QKEY)||'').length,mb=function(b){return (b/1048576).toFixed(b<1048576?2:1)+' MB';};
   var per=db.entries.length?Math.max(400,(lsGet(KEY)||'').length/Math.max(1,db.entries.length)):600;
